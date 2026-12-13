@@ -1265,7 +1265,8 @@ $\gamma_N := \cos(2\pi/N) \in [0, 1)$:
     distinct words $h_4 = I_N$, $h_1 = \omega_N^2 I_N$, and $h_2 = I_N$ for arbitrary unitary
     $X, Z \in \U(N)$ obeying $XZ = \omega_N ZX$, while $h_3 = h_1^*$ has the conjugate trace
     $\omega_N^{-2} I_N$ with identical real part $\RePart\tr(W^*) = \RePart\tr(W)$, and pattern
-    $(A, B, B)$ follows symmetrically by swapping $(X, Z, \omega_N) \mapsto (Z, X, \bar\omega_N)$.)
+    $(A, B, B)$ follows by cube-direction relabeling together with the swap
+    $(X, Z, \omega_N) \mapsto (Z, X, \bar\omega_N)$.)
     Their average normalized real trace is $\frac{2 + 2\cos(4\pi/N)}{4} = \cos^2(2\pi/N) =
     \gamma_N^2$, so $\bar S_{\mathrm{h}} = 4(1 - \gamma_N^2)$.
 \end{itemize}
@@ -1342,9 +1343,11 @@ bridges:
     (invoking \lean{su3\_trace\_lower\_bound}) and the general odd-rank trace cap
     (Lemma~\ref{lem:odd-rank-cap}) are proved in prose.
   \item \textbf{Theorem~\ref{thm:tet-obstruction}(b) Abelian Witnesses:}
-    Lean formalizes $U^{\mathrm{tet}} \oplus 1 \in \SU(3)$ (\lean{tetSU3Field\_unitary\_and\_means});
-    the $\Z_3$ Tur\'an crystal $(3, 6)$ and abelian maximal-torus field
-    $\diag(U^{\Z_6}, (U^{\Z_6})^*, 1)$ at $(1, \frac{7}{3})$ are checked in prose and Python.
+    Lean formalizes $U^{\mathrm{tet}} \oplus 1 \in \SU(3)$ (\lean{tetSU3Field\_unitary\_and\_means})
+    and the $\Z_6$ monopole invariants $(m_C, \bar S_{\mathrm{h}}) = (\frac{3}{4}, \frac{7}{2})$
+    (\lean{z6U1Field\_means}, also checked in Python); the $\Z_3$ Tur\'an crystal $(3, 6)$ and the
+    three-block diagonal combination $\diag(U^{\Z_6}, (U^{\Z_6})^*, 1)$ at $(1, \frac{7}{3})$ are
+    verified in prose.
   \item {\raggedright\textbf{Frame Spectral Bounds and Geometric Converses in Theorem~\ref{thm:const-su2}:}
     Lean proves the all-$D$ quaternion identities directly on raw plaquette averages
     \lean{Quat.mPlaq} and raw shifted staple sums \lean{Quat.stapleShift}, and proves the
@@ -1393,7 +1396,7 @@ Thm~\ref{thm:deg4-sos}(a) & \lean{even\_deg4\_cert\_sound\_Z}, \lean{even\_deg4\
 Thm~\ref{thm:deg4-sos}(b) & \lean{deg4\_27\_16\_strictly\_beats\_paper6\_all\_odd\_rank}, \lean{odd\_rank\_4d\_deg4\_floor} & (B1)--(B3) cell avg., Lemma~\ref{lem:odd-rank-cap}, Prop.~\ref{prop:p6-restate} citation \\
 Thm~\ref{thm:deg4-sos}(c) & \lean{four\_cell\_deg4\_su3\_sharp}, \lean{four\_cell\_su3\_new\_record\_floor}, \lean{su3\_trace\_lower\_bound}, \lean{su3\_4d\_new\_record\_floor}, \lean{su3\_4d\_rational\_floor\_and\_separation} & (B1)--(B3) cell avg., unitary diagonalization of $W \in \SU(3)$ \\
 Thm~\ref{thm:tet-obstruction}(a) & \lean{tetField\_in\_SU2}, \lean{tetField\_means}, \lean{refute\_abelian\_nine\_fifths}, \lean{refute\_turan\_tight\_above\_16\_9\_all\_N\_ge\_3} & (B1)--(B2) sup/inf bracket; $\alpha_{\max}^{\U(1)} = \frac{9}{5}$ lower side cited \\
-Thm~\ref{thm:tet-obstruction}(b) & \lean{tetSU3Field\_unitary\_and\_means} & (B4) $\Z_3$ crystal $(3,6)$ and abelian torus $(1,\frac{7}{3})$ in prose/Python \\
+Thm~\ref{thm:tet-obstruction}(b) & \lean{tetSU3Field\_unitary\_and\_means}, \lean{z6U1Field\_means} & (B4) $\Z_3$ crystal $(3,6)$ and $\diag(U^{\Z_6},(U^{\Z_6})^*,1)$ at $(1,\frac{7}{3})$ in prose \\
 Thm~\ref{thm:tet-obstruction}(c) & \lean{turanU1Field\_means}, \lean{z6U1Field\_means}, \lean{universal\_u5\_and\_u27\_obstruction\_barrier}, \lean{universal\_u128\_tetrahedral\_barrier} & (B2) Jensen concave-transfer feasibility meta-argument \\
 Thm~\ref{thm:const-su2}(a) & \lean{Quat.pfwd\_w\_eq}, \lean{Quat.mPlaq\_eq}, \lean{Quat.pbwd\_plus\_pfwd\_exact}, \lean{Quat.XiShift\_eq\_staple\_sum}, \lean{Quat.stapleShift\_eq\_XiShift}, \lean{Quat.universal\_su2\_star\_identity\_raw}, \lean{Quat.quat\_skew\_hexagon\_exact}, \lean{Quat.cauchy\_binet\_detM}, \lean{Quat.sum\_skew\_hexagon\_all\_D}, \lean{Quat.delta\_D\_su2\_exact} & (B1) torus-to-quaternion constant-link reduction; trivial $D = 1$ case \\
 Thm~\ref{thm:const-su2}(b)--(c) & \lean{schur\_degree3\_nonneg}, \lean{d3\_hard\_corner\_bernstein\_lb}, \lean{const\_link\_su2\_d3\_positivity}, \lean{const\_link\_su2\_d3\_eq\_zero\_dichotomy}, \lean{d\_ge\_4\_subcase\_\{C,D\}\_bernstein}, \lean{const\_link\_su2\_all\_D\_ge\_4\_strict\_pos}, \lean{const\_link\_su2\_all\_D\_ge\_4\_positivity}, \lean{const\_link\_su2\_all\_D\_ge\_4\_eq\_zero\_iff} & (B5) spectral theorem on $M$ ($3E \le R^2$, Schur), $r_\mu + r_\nu \le \min(2,R)$, geometric converses $E=0 \Rightarrow \Delta=0$ and Pauli frame \\
