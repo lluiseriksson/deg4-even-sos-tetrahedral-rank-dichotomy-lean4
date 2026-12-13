@@ -92,9 +92,11 @@ Fourth, adjoint tetrahedral involutions in $\SO(3,\Q) \subset \SU(3)$
 ($\Delta_4/|\Lambda| = -\frac{54{,}532{,}096}{14{,}348{,}907} < 0$) and Weyl-Heisenberg quartets in
 $\SU(N)^4$ ($N \ge 4$) show that $\SU(2)$ is the unique non-abelian $\SU(N)$ group obeying 4D
 constant-link positivity.
-Core algebraic identities, rational NC-SOS certificates, hypercube realizations, and polynomial
-positivity inequalities are checked by zero-float Python and formally proved in Lean~4.36.0, with
-a complete theorem-by-theorem formalization boundary table in Section~\ref{sec:verification}.
+Core algebraic identities, rational NC-SOS certificates, hypercube witness realizations, raw
+all-$D$ quaternion identities, and abstract-real polynomial positivity bounds are checked by
+zero-float Python and formally proved in Lean~4.36.0; no single Lean declaration represents
+$\Delta_D$ on a global periodic torus, and a complete theorem-by-theorem formalization boundary
+table appears in Section~\ref{sec:verification}.
 \end{abstract}
 
 \tableofcontents
@@ -219,11 +221,13 @@ linear 4-cell slope} by
 \]
 and define the \emph{universal (rank-free) Tur\'an-tight slope} by
 $\alpha_{\max}^{\U(\infty)} := \inf_{N \ge 1}\alpha_{\max}^{\U(N)}$. Notice that the set of
-admissible $\alpha$ is a downward-closed interval $(-\infty, \alpha_{\max}^{G}]$ (if
-$\bar S_{\mathrm{h}} - \alpha_0 \bar S_{\mathrm{f}} \le 8 - 4\alpha_0$ holds, then for every
-$\alpha < \alpha_0$ the bound follows on $\bar S_{\mathrm{f}} \le 4$ from $\alpha_0$ and on
-$\bar S_{\mathrm{f}} \ge 4$ from $\bar S_{\mathrm{h}} \le 8$). Whenever $-I \in G$ (for example,
-$G = \U(N)$ or $\SU(2k)$), the constraint is sharp at the $\Z_2$ 4D Tur\'an crystal
+nonnegative admissible slopes is the interval $[0, \alpha_{\max}^{G}]$ (if
+$\bar S_{\mathrm{h}} - \alpha_0 \bar S_{\mathrm{f}} \le 8 - 4\alpha_0$ holds with $\alpha_0 \ge 0$,
+then for every $\alpha \in [0, \alpha_0]$ the bound follows on $\bar S_{\mathrm{f}} \le 4$ from
+$\alpha_0$ and on $\bar S_{\mathrm{f}} \ge 4$ from $\bar S_{\mathrm{h}} \le 8 \le 8 +
+\alpha(\bar S_{\mathrm{f}} - 4)$; negative $\alpha$ is violated by the $\U(1)$ staggered
+$\pi$-flux cell at $(\bar S_{\mathrm{f}}, \bar S_{\mathrm{h}}) = (12, 8)$). Whenever $-I \in G$
+(for example, $G = \U(N)$ or $\SU(2k)$), the constraint is sharp at the $\Z_2$ 4D Tur\'an crystal
 $(m_C, \bar S_{\mathrm{f}}, \bar S_{\mathrm{h}}) = (\frac{1}{3}, 4, 8)$ for every $\alpha \in \R$
 (for $G = \SU(3)$, where $-I \notin G$, the analogous $\Z_3$-tight line
 $\bar S_{\mathrm{h}} - \alpha \bar S_{\mathrm{f}} \le 6 - 3\alpha$ is considered in
@@ -256,11 +260,12 @@ complex Hilbert space of dimension $d \ge 1$, and let $U$ be any $\U(N)$ gauge f
     \end{align}
     All three inequalities are exact equalities at the 4D Tur\'an $K_{2,2}$ crystal
     $(m_C, \bar S_{\mathrm{h}}) = (\frac{1}{3}, 8)$, where every individual SOS square of~\eqref{eq:certB}
-    vanishes identically. Note that~\eqref{eq:cert32} and~\eqref{eq:certA} are algebraically
-    implied by~\eqref{eq:certB} together with the trivial bound $\bar S_{\mathrm{h}} \le 8$ (for
-    $\bar S_{\mathrm{f}} \le 4$, larger $\alpha$ is strictly stronger, while for
-    $\bar S_{\mathrm{f}} \ge 4$, every Tur\'an-tight right-hand side satisfies
-    $8 + \alpha(\bar S_{\mathrm{f}} - 4) \ge 8$); thus \code{cert\_B} is the sole load-bearing
+    vanishes identically. Note that~\eqref{eq:cert32} and~\eqref{eq:certA} (both with $\alpha > 0$)
+    are algebraically implied by~\eqref{eq:certB} together with the trivial bound
+    $\bar S_{\mathrm{h}} \le 8$ (for $\bar S_{\mathrm{f}} \le 4$, larger $\alpha > 0$ is strictly
+    stronger, while for $\bar S_{\mathrm{f}} \ge 4$, every Tur\'an-tight right-hand side with
+    $\alpha \ge 0$ satisfies $8 + \alpha(\bar S_{\mathrm{f}} - 4) \ge 8$); thus \code{cert\_B} is
+    the sole load-bearing
     Tur\'an-tight certificate, while \code{cert\_32} and \code{cert\_A} are retained in the archive
     only as compact lower-complexity diagnostics of the degree-4 hierarchy.
   \item \textbf{Strict All-Odd-Rank 4D $\SU(2k+1)$ Improvement.}
@@ -356,9 +361,10 @@ complex Hilbert space of dimension $d \ge 1$, and let $U$ be any $\U(N)$ gauge f
     would additionally require a lower bound $> \frac{310}{171}$ valid on all
     $\U(1)^2 \subset \SU(3)$ cells.)
   \item \textbf{Two-Invariant Rank-Free $\U(N)$ Pipeline Barrier at $-\frac{70{,}921}{6{,}912} < -10.26$.}
-    On $[0,1]^4$, $U^{\mathrm{tet}} \in \SU(2)$ lies identically on the degree-3 parabola of
-    Proposition~\ref{prop:p6-restate} ($8 - 2(1 + \frac{7}{9})(3\cdot\frac{7}{9} - 1) =
-    \frac{88}{27} = \bar S_{\mathrm{h}}(U^{\mathrm{tet}})$). Taking block-diagonal direct sums
+    On $[0,1]^4$, $U^{\mathrm{tet}} \in \SU(2)$ satisfies the algebraic parabola relation
+    $8 - 2(1 + \frac{7}{9})(3\cdot\frac{7}{9} - 1) = \frac{88}{27} =
+    \bar S_{\mathrm{h}}(U^{\mathrm{tet}})$ of Proposition~\ref{prop:p6-restate} (whose universal
+    validity is cited from~\cite{EnP6} rather than re-proved here). Taking block-diagonal direct sums
     with the $\Z_2 \subset \U(1)$ 4D Tur\'an crystal $U^{\mathrm{Tur}} \in \U(1)$
     ($U_0 = U_2 = 1$, $U_1(v) = (-1)^{v_0}$, $U_3(v) = (-1)^{v_2}$; $(m_C, \bar S_{\mathrm{h}}) =
     (\frac{1}{3}, 8)$) yields the unitary cell field
@@ -617,8 +623,9 @@ modulo $2\pi$, giving $f(\phi) = (p - q)\cos\psi$.
 \begin{itemize}[leftmargin=1.8em,itemsep=1pt]
   \item If $q$ is even, then $(p - q)\psi \equiv \pi \pmod{2\pi}$ with $|p - q| \le N$ odd.
     If $|p - q| = 1$, no solution exists in $[-\frac{\pi}{2}, \frac{\pi}{2}]$ (and in any case
-    $|f(\phi)| \le 1 < N\cos(\frac{\pi}{N})$ for $N \ge 3$). If $|p - q| \ge 3$, then
-    $|\psi| \ge \frac{\pi}{|p - q|}$, so
+    $|f(\phi)| \le 1 < N\cos(\frac{\pi}{N})$ for $N \ge 3$). If $|p - q| \ge 3$, then when
+    $p - q < 0$ we have $f(\phi) = (p - q)\cos\psi \le 0 < N\cos(\frac{\pi}{N})$, whereas when
+    $p - q \ge 3$ we have $|\psi| \ge \frac{\pi}{|p - q|}$, so
     $f(\phi) \le |p - q|\cos(\frac{\pi}{|p - q|}) \le N\cos(\frac{\pi}{N})$ because
     $k \mapsto k\cos(\frac{\pi}{k})$ is strictly increasing on integers $k \ge 1$ (indeed,
     $1\cos\pi = -1 < 2\cos\frac{\pi}{2} = 0 < 3\cos\frac{\pi}{3} = \frac{3}{2}$, and on real
@@ -680,9 +687,12 @@ that the $S_4$-averaged sum of squared Frobenius norms
        \sum_{(\lambda_a, v_a) \in \mathcal{C}_B} \lambda_a \,
        \ns\!\left(\sum_{i=1}^{m_B} v_{a,i}\, \mathrm{eval}(T \circ \sigma, w_i^{(B)})\right) \ \ge\ 0
 \]
-(with orbit multiplicities $\mu_{P_0} = 1$, $\mu_{P_2} = 6$, $\mu_{P_4} = 1$) expands by
-$\ns(\sum_i c_i A_i) = \sum_{i,j} c_i c_j \tr(A_i^* A_j)$ and the 941 verified trace-equivalence
-witnesses into
+(with orbit multiplicities $\mu_{P_0} = 1$, $\mu_{P_2} = 6$, $\mu_{P_4} = 1$; here $\mu_{P_2} = 6$
+converts the $S_4$-average over the $4$-element stabilizer $S_2\times S_2$ of $P_2$ into a sum
+over all $6$ unordered pairs, matching the unit-multiplicity sums over $P_0$ and $P_4$) expands by
+$\ns(\sum_i c_i A_i) = \sum_{i,j} c_i c_j \tr(A_i^* A_j)$ (where word reversal maps $\tr(w)$ to
+$\overline{\tr(w)}$, leaving the real-symmetric Gram form invariant) and the 941 verified
+trace-equivalence witnesses into
 \[
   \Sigma(T) \ =\ c_{\mathrm{id}}\, d + \frac{c_{\mathrm{pl}}}{12}\sum_{i \ne j}\tr\bigl((T_i T_j)^2\bigr)
                + \frac{c_{\mathrm{hx}}}{24}\sum_{i,j,k\text{ dist.}}\tr\bigl((T_i T_j T_k)^2\bigr) \ \ge\ 0
@@ -784,10 +794,10 @@ exhausts the full mixed-parity degree-4 cone.
 
 \subsection{The \texorpdfstring{$\Z_2$}{Z2}-Twisted Tetrahedral \texorpdfstring{$\SU(2)$}{SU(2)} Field on \texorpdfstring{$[0,1]^4$}{the Unit 4-Hypercube}}
 In~\cite[Problem~3]{EnP6}, it was asked whether the universal Tur\'an-tight 4-cell non-abelian
-slope $\alpha_{\max}^{\U(\infty)}$ equals the abelian $\U(1)$ value $\frac{9}{5}$ (realized on
-the boundary of the $\U(1)$ polytope by an edge from the Tur\'an crystal $(4, 8)$ to the
-$(\frac{2}{3}, 2)$ mode). Theorem~\ref{thm:tet-obstruction}(a) refutes this conjecture for every
-rank $N \ge 2$.
+slope $\alpha_{\max}^{\U(\infty)}$ equals the abelian $\U(1)$ value $\frac{9}{5}$ (witnessed on
+the $\U(1)$ boundary by the chord from the Tur\'an crystal $(4, 8)$ to the lifted $\Z_6$ monopole
+$(\frac{3}{2}, \frac{7}{2})$ constructed in part~(c)). Theorem~\ref{thm:tet-obstruction}(a)
+answers this question in the negative for every rank $N \ge 2$.
 
 \begin{proof}[Proof of Theorem~\ref{thm:tet-obstruction}(a)--(b)]
 Set $A_\mu = \frac{i}{\sqrt{3}}(n_\mu \cdot \vec{\sigma}) = i(\vec{u}_\mu \cdot \vec{\sigma}) \in
@@ -907,14 +917,14 @@ mixing with a chord of slope $\alpha$ hits $\bar S_{\mathrm{h}} = 6$ at
 $m_C = \frac{1}{3} + \frac{1}{3\alpha}$, so $\frac{16}{9} < \frac{9}{5}$ explains why
 $\frac{25}{48} > \frac{14}{27}$).
 
-Finally, let $F : [-1, 1] \times [0, 8] \to \R$ be any jointly concave function obeying
-$F(m_C(U), \bar S_{\mathrm{h}}(U)) \ge 0$ for every $\U(N)$ single-cell field $U$ on $[0,1]^4$
-(in particular, any linear cell inequality or rank-free NC-SOS inequality in $\R[\Z_2^{*4}]$
-supported on $\{1, \text{plaquette},\allowbreak\ \text{skew-hexagon}\}$). By Jensen's inequality applied to
-the uniform average over all $|\Lambda|$ cells on $(\Z/L)^4$, $F$ transfers to global torus means
-as $F(m(\cU), \bar S_{\mathrm{h}}(\cU)) \ge 0$. Because $U^{\U(128)}$ achieves
-$(m_C, \bar S_{\mathrm{h}}) = (\frac{25}{48}, 6)$ on $[0,1]^4$, it follows that
-$F(\frac{25}{48}, 6) \ge 0$, so $(\frac{25}{48}, 6)$ remains feasible in the relaxed region
+Finally, let $F : [-1, 1] \times [0, 8] \to \R$ be any jointly concave function satisfying
+$F(m_C(U), \bar S_{\mathrm{h}}(U)) \ge 0$ for all $\U(N)$ single-cell fields $U$ on $[0,1]^4$
+(in particular, any linear cell bound or rank-free NC-SOS inequality in $\R[\Z_2^{*4}]$ supported
+on $\{1, \text{plaquette}, \text{skew-hexagon}\}$). By Jensen's inequality applied to the uniform
+average over all $|\Lambda|$ cells on $(\Z/L)^4$, $F$ transfers to global torus means as
+$F(m(\cU), \bar S_{\mathrm{h}}(\cU)) \ge 0$. Because $U^{\U(128)}$ achieves
+$(m_C, \bar S_{\mathrm{h}}) = (\frac{25}{48}, 6)$ on $[0,1]^4$, we have
+$F(\frac{25}{48}, 6) \ge 0$, so $(\frac{25}{48}, 6)$ lies in the relaxed region
 $\{F(m, \bar S_{\mathrm{h}}) \ge 0,\ \bar S_{\mathrm{h}} \le 6\}$. Hence minimizing
 $4(4(1 - m^3) - \bar S_{\mathrm{h}})$ over that region (with $\Pstar \ge 0$) is capped above by
 $-\frac{70{,}921}{6{,}912}$.
@@ -1242,12 +1252,13 @@ $\gamma_N := \cos(2\pi/N) \in [0, 1)$:
         h_4 = A B^* B A^* B B^* = I_N.
     \end{align*}
     In both patterns, the multiset of normalized real traces is
-    $\{1, 1, \cos(4\pi/N), \cos(4\pi/N)\}$ (reversing any closed Wilson loop replaces its holonomy
-    $W$ by $W^*$, leaving $\RePart\tr(W) = \RePart\tr(W^*)$ and $\Sh$ invariant, so the
-    orientation set checked in Lean~4 by \lean{wh\_pair\_hexagons}, which evaluates to
-    $\{I_N, \omega_N^2 I_N, \omega_N^2 I_N, I_N\}$, has the exact same real parts). Their average
-    normalized real trace is $\frac{2 + 2\cos(4\pi/N)}{4} = \cos^2(2\pi/N) = \gamma_N^2$, so
-    $\bar S_{\mathrm{h}} = 4(1 - \gamma_N^2)$.
+    $\{1, 1, \cos(4\pi/N), \cos(4\pi/N)\}$. (In Lean~4, \lean{wh\_pair\_hexagons} proves the three
+    distinct words $h_4 = I_N$, $h_1 = \omega_N^2 I_N$, and $h_2 = I_N$ for arbitrary unitary
+    $X, Z \in \U(N)$ obeying $XZ = \omega_N ZX$, while $h_3 = h_1^*$ has the conjugate trace
+    $\omega_N^{-2} I_N$ with identical real part $\RePart\tr(W^*) = \RePart\tr(W)$, and pattern
+    $(A, B, B)$ follows symmetrically by swapping $(X, Z, \omega_N) \mapsto (Z, X, \bar\omega_N)$.)
+    Their average normalized real trace is $\frac{2 + 2\cos(4\pi/N)}{4} = \cos^2(2\pi/N) =
+    \gamma_N^2$, so $\bar S_{\mathrm{h}} = 4(1 - \gamma_N^2)$.
 \end{itemize}
 Hence
 \[
@@ -1289,11 +1300,11 @@ pipeline in the public MIT repository:
     \lean{even\_deg4\_cert\_sound\_pairsZ} (\code{Degree4Certs.lean} compiles in $\approx 15\,$s on
     an unloaded 8-core AMD Ryzen~7 5800X, while the full six-module build completes in under
     $4\,$min on an unloaded server and passes GitHub Actions CI).\par}
-  \item \textbf{Layer 4: Self-Contained Manuscript and Archive Pinning (\code{paper/main.tex}).}
-    Compiles across three \code{pdflatex} passes with zero warnings, zero overfull/underfull
-    hboxes, and zero em-dashes; complete ASCII Lean signatures appear in Appendix~\ref{app:lean},
-    and full \code{cert\_B} ($28$ squares), \code{cert\_C1} ($51$ squares), and 64-character
-    SHA-256 digests for all $9$ Python and Lean source files appear in Appendix~\ref{app:certs}.
+  \item \textbf{Layer 4: Self-Contained Printed Certificates, Bernstein Tables, and Archive Pinning.}
+    Appendix~\ref{app:lean} provides untruncated ASCII Lean~4 signatures of the audited headline
+    declarations, and Appendix~\ref{app:certs} prints all $28$ squares of \code{cert\_B}, all $51$
+    squares of \code{cert\_C1}, all Bernstein coefficient tables for Theorem~\ref{thm:const-su2}(b)--(c),
+    and 64-character SHA-256 digests for all $9$ Python and Lean source files.
 \end{enumerate}
 
 \paragraph{Complete Formalization Boundary and Theorem-by-Theorem Audit Matrix.}
@@ -1369,7 +1380,7 @@ Claim & Lean~4.36.0 Declarations (56 audited, std.\ axioms) & Residual Prose / P
 \midrule
 Thm~\ref{thm:deg4-sos}(a) & \lean{checkWitness}, \lean{even\_deg4\_cert\_sound\_pairsZ}, \lean{four\_cell\_deg4\_turan\_\{3\_2,5\_3,27\_16\}} & (B1) torus-to-cell; Tur\'an vanishing automatic + $4\times 4$ Python check \\
 Thm~\ref{thm:deg4-sos}(b) & \lean{deg4\_27\_16\_strictly\_beats\_paper6\_all\_odd\_rank}, \lean{odd\_rank\_4d\_deg4\_floor} & (B1)--(B3) cell avg., Lemma~\ref{lem:odd-rank-cap}, Prop.~\ref{prop:p6-restate} citation \\
-Thm~\ref{thm:deg4-sos}(c) & \lean{four\_cell\_deg4\_su3\_sharp}, \lean{su3\_trace\_lower\_bound}, \lean{su3\_4d\_new\_record\_floor}, \lean{su3\_4d\_rational\_floor\_and\_separation} & (B1)--(B3) cell avg., unitary diagonalization of $W \in \SU(3)$ \\
+Thm~\ref{thm:deg4-sos}(c) & \lean{four\_cell\_deg4\_su3\_sharp}, \lean{four\_cell\_su3\_new\_record\_floor}, \lean{su3\_trace\_lower\_bound}, \lean{su3\_4d\_new\_record\_floor}, \lean{su3\_4d\_rational\_floor\_and\_separation} & (B1)--(B3) cell avg., unitary diagonalization of $W \in \SU(3)$ \\
 Thm~\ref{thm:tet-obstruction}(a) & \lean{tetField\_in\_SU2}, \lean{tetField\_means}, \lean{refute\_abelian\_nine\_fifths}, \lean{refute\_turan\_tight\_above\_16\_9\_all\_N\_ge\_3} & (B1)--(B2) sup/inf bracket; $\alpha_{\max}^{\U(1)} = \frac{9}{5}$ lower side cited \\
 Thm~\ref{thm:tet-obstruction}(b) & \lean{tetSU3Field\_unitary\_and\_means} & (B4) $\Z_3$ crystal $(3,6)$ and abelian torus $(1,\frac{7}{3})$ in prose/Python \\
 Thm~\ref{thm:tet-obstruction}(c) & \lean{turanU1Field\_means}, \lean{z6U1Field\_means}, \lean{universal\_u5\_and\_u27\_obstruction\_barrier}, \lean{universal\_u128\_tetrahedral\_barrier} & (B2) Jensen concave-transfer feasibility meta-argument \\
@@ -1399,11 +1410,11 @@ about continuum Yang-Mills existence or the continuum mass gap.
   \item \textbf{Exact Value of $\alpha_{\max}^{\U(\infty)}$ Inside $[\frac{27}{16}, \frac{16}{9}]$.}
     Theorems~\ref{thm:deg4-sos}(a) and~\ref{thm:tet-obstruction}(a) bracket the universal
     Tur\'an-tight non-abelian 4-cell slope rigorously inside
-    $[\frac{27}{16}, \frac{16}{9}] = [1.6875, 1.7778]$. Because $U^{\mathrm{tet}}$ saturates the
-    degree-3 parabola at $m = \frac{7}{9}$ and any cell on that parabola has chord slope $1 + m$,
-    this asks equivalently whether any $\U(N)$ cell field saturates (or approaches) the degree-3
-    parabola at some $m \in [\frac{11}{16}, \frac{7}{9})$, or whether mixed-parity / higher-degree
-    NC-SOS certificates narrow $[\frac{27}{16}, \frac{16}{9}]$ from below.
+    $[\frac{27}{16}, \frac{16}{9}] = [1.6875, 1.7778]$. Because $U^{\mathrm{tet}}$ satisfies the
+    degree-3 parabola relation at $m = \frac{7}{9}$ and any cell on that parabola has chord slope
+    $1 + m$, this asks, for instance, whether any $\U(N)$ cell field saturates (or approaches) the
+    degree-3 parabola at some $m \in [\frac{11}{16}, \frac{7}{9})$, or whether mixed-parity /
+    higher-degree NC-SOS certificates narrow $[\frac{27}{16}, \frac{16}{9}]$ from below.
   \item \textbf{Exact Constant-Link $\SU(3)$ Infimum in $D = 4$.}
     As non-rigorous floating-point numerical exploration (independent of our zero-float
     verification suite), a $100$-start BFGS search over $\SU(3)^4$ (parametrized by $32$ real
@@ -1589,9 +1600,22 @@ theorem even_deg4_cert_sound_pairsZ {m0 m2 m4 : Nat}
     (ws0 : Fin m0 -> Word4) (c0 : Fin m0 -> Fin m0 -> Fin 14) (p0 : Fin 14 -> List (Fin m0 x Fin m0))
     (ws2 : Fin m2 -> Word4) (c2 : Fin m2 -> Fin m2 -> Fin 14) (p2 : Fin 14 -> List (Fin m2 x Fin m2))
     (ws4 : Fin m4 -> Word4) (c4 : Fin m4 -> Fin m4 -> Fin 14) (p4 : Fin 14 -> List (Fin m4 x Fin m4))
-    ... -- pair-list completeness, witness proofs, nonneg rational weights, and Int class cancellation
-    : 0 <= (c_id : Real) * dim iota + (c_pl : Real) * symAvgTr T (canonWords 1)
-           + (c_hx : Real) * symAvgTr T (canonWords 3)
+    (hp0 : forall k : Fin 14, p0 k = (List.finRange m0).flatMap fun i =>
+      ((List.finRange m0).filter fun j => decide (c0 i j = k)).map fun j => (i, j))
+    (hp2 : forall k : Fin 14, p2 k = (List.finRange m2).flatMap fun i =>
+      ((List.finRange m2).filter fun j => decide (c2 i j = k)).map fun j => (i, j))
+    (hp4 : forall k : Fin 14, p4 k = (List.finRange m4).flatMap fun i =>
+      ((List.finRange m4).filter fun j => decide (c4 i j = k)).map fun j => (i, j))
+    (T : Fin 4 -> M iota) (hT : IsInvFamily T)
+    (hc0 : forall i j, symAvgTr T ((ws0 i).reverse ++ ws0 j) = symAvgTr T (canonWords (c0 i j)))
+    (hc2 : forall i j, symAvgTr T ((ws2 i).reverse ++ ws2 j) = symAvgTr T (canonWords (c2 i j)))
+    (hc4 : forall i j, symAvgTr T ((ws4 i).reverse ++ ws4 j) = symAvgTr T (canonWords (c4 i j)))
+    (t0 : List (SosTermZ m0)) (t2 : List (SosTermZ m2)) (t4 : List (SosTermZ m4))
+    (cidZ cplZ chxZ : Int)
+    (hmatch : forall k : Fin 14,
+      accumBlockPairsZ p0 1 t0 k + accumBlockPairsZ p2 6 t2 k + accumBlockPairsZ p4 1 t4 k =
+        if k = 0 then cidZ else if k = 1 then cplZ else if k = 3 then chxZ else 0) :
+    0 <= (cidZ : Real) * dim iota + ((cplZ : Real) / 12) * pairSum T + ((chxZ : Real) / 24) * hexSum T
 
 -- Envelope7/Degree4Certs.lean (Theorem 1(a) and 1(c), matrix-level on [0,1]^4)
 theorem four_cell_deg4_turan_27_16 {N : Nat} (hN : 0 < N)
@@ -1714,14 +1738,24 @@ theorem const_link_su2_all_D_ge_4_eq_zero_iff (D : Real) (hD4 : 4 <= D)
 
 theorem d3_hard_corner_bernstein_lb (a b : Real) (ha0 : 0 <= a) (ha1 : a <= 1)
     (hb0 : 0 <= b) (hb1 : b <= 1) :
-    (9 / 2 : Real) * (1 - a) ^ 6 * b ^ 3 + (32 / 27 : Real) * a ^ 6 * b ^ 3 <= P_D(a, b)
+    (9 / 2 : Real) * (1 - a) ^ 6 * b ^ 3 + (32 / 27 : Real) * a ^ 6 * b ^ 3 <=
+      16 * ((3 - a) - 1) * ((1 / 3 - b / 12) * (3 - a) ^ 2) +
+      16 * (4 * (3 - a) * ((1 / 3 - b / 12) * (3 - a) ^ 2) - (3 - a) ^ 3) / 9 -
+      16 * ((1 / 3 - b / 12) * (3 - a) ^ 2) ^ 2 +
+      (32 / 27 : Real) * ((1 / 3 - b / 12) * (3 - a) ^ 2) ^ 3
 
 theorem d_ge_4_subcase_C_bernstein (d x : Real) (hd : 0 <= d) (hx0 : 0 <= x) (hx1 : x <= 1) :
-    0 < g_C(4 + d, 2 + x * (2 + d), (2 + x * (2 + d)) ^ 2 / 4)
+    0 < 16 * ((2 + x * (2 + d)) - 1) -
+        (32 * (2 * (4 + d) - 3) / ((4 + d) * ((4 + d) - 1))) * ((2 + x * (2 + d)) ^ 2 / 4) +
+        (128 * ((4 + d) - 2) / (3 * (4 + d) ^ 2 * ((4 + d) - 1) ^ 2)) *
+          ((2 + x * (2 + d)) ^ 2 / 4) ^ 2
 
 theorem d_ge_4_subcase_D_bernstein (d x b : Real) (hd : 0 <= d)
     (hx0 : 0 <= x) (hx1 : x <= 1) (hb0 : 0 <= b) (hb1 : b <= 1) :
-    0 < P_D(4 + d, 2 + x * (2 + d), (1 / 3 - b / 12) * (2 + x * (2 + d)) ^ 2)
+    let D : Real := 4 + d; let R : Real := 2 + x * (2 + d); let E : Real := (1 / 3 - b / 12) * R ^ 2
+    0 < 16 * (R - 1) * E + 16 * (4 * R * E - R ^ 3) / 9 -
+        (32 * (2 * D - 3) / (D * (D - 1))) * E ^ 2 +
+        (128 * (D - 2) / (3 * D ^ 2 * (D - 1) ^ 2)) * E ^ 3
 
 theorem const_link_su2_all_D_ge_4_strict_pos (D R E detM sum_rc : Real) (hD4 : 4 <= D)
     (hR0 : 0 <= R) (hRD : R <= D) (hEpos : 0 < E) (hE_le : 3 * E <= R ^ 2)
@@ -1743,7 +1777,10 @@ theorem tetSO3_pstar : tetPstar = (16384 : Rat) / 6561
 theorem wh_pair_commutators {N : Nat} (X Z : Matrix (Fin N) (Fin N) Complex) (omega : Complex)
     (hXu : X * star X = 1 /\ star X * X = 1) (hZu : Z * star Z = 1 /\ star Z * Z = 1)
     (homega : omega * star omega = 1) (hXZ : X * Z = omega . (Z * X)) :
-    (X * Z * star X * star Z = omega . 1) /\ (X * star Z * star X * Z = (star omega) . 1) /\ ...
+    (X * Z * star X * star Z = omega . (1 : Matrix (Fin N) (Fin N) Complex)) /\
+    (X * star Z * star X * Z = (star omega) . (1 : Matrix (Fin N) (Fin N) Complex)) /\
+    (Z * X * star Z * star X = (star omega) . (1 : Matrix (Fin N) (Fin N) Complex)) /\
+    (Z * star X * star Z * X = omega . (1 : Matrix (Fin N) (Fin N) Complex))
 
 theorem wh_pair_hexagons {N : Nat} (X Z : Matrix (Fin N) (Fin N) Complex) (omega : Complex)
     (hXu : X * star X = 1 /\ star X * X = 1) (hZu : Z * star Z = 1 /\ star Z * Z = 1)
@@ -2005,6 +2042,131 @@ P4[23] 1/4906364172240600000
                            -810473841,810473841]
 P4[24] 9656356561/323964685600000
                            [0,0,0,0,1,-1,0,0,0,0,-1,1,0,0,0,0,1,-1,1,-1,-1,1,1,-1]
+
+-- =====================================================================================
+-- COMPLETE BERNSTEIN COEFFICIENT TABLES FOR THEOREM 3(b)-(c) (ConstLinkSU2AllD.lean)
+-- =====================================================================================
+-- 1. D = 3 Subcase D: Exact Bivariate Bernstein Expansion of P_D(a,b) (u=1-a, v=1-b)
+--    All 28 coefficients of a^p u^(6-p) b^q v^(3-q) (only (0,0) and (1,0) vanish):
+  (0,0): 0               (1,0): 0               (0,3): 9/2             (6,3): 32/27
+  + (8) * u ^ 6 * b * v ^ 2
+  + (13) * u ^ 6 * b ^ 2 * v
+  + (44) * a * u ^ 5 * b * v ^ 2
+  + (70) * a * u ^ 5 * b ^ 2 * v
+  + (24) * a * u ^ 5 * b ^ 3
+  + (16 / 3) * a ^ 2 * u ^ 4 * v ^ 3
+  + (108) * a ^ 2 * u ^ 4 * b * v ^ 2
+  + (159) * a ^ 2 * u ^ 4 * b ^ 2 * v
+  + (53) * a ^ 2 * u ^ 4 * b ^ 3
+  + (352 / 27) * a ^ 3 * u ^ 3 * v ^ 3
+  + (3676 / 27) * a ^ 3 * u ^ 3 * b * v ^ 2
+  + (5024 / 27) * a ^ 3 * u ^ 3 * b ^ 2 * v
+  + (60) * a ^ 3 * u ^ 3 * b ^ 3
+  + (304 / 27) * a ^ 4 * u ^ 2 * v ^ 3
+  + (268 / 3) * a ^ 4 * u ^ 2 * b * v ^ 2
+  + (1040 / 9) * a ^ 4 * u ^ 2 * b ^ 2 * v
+  + (36) * a ^ 4 * u ^ 2 * b ^ 3
+  + (320 / 81) * a ^ 5 * u * v ^ 3
+  + (256 / 9) * a ^ 5 * u * b * v ^ 2
+  + (320 / 9) * a ^ 5 * u * b ^ 2 * v
+  + (32 / 3) * a ^ 5 * u * b ^ 3
+  + (320 / 729) * a ^ 6 * v ^ 3
+  + (272 / 81) * a ^ 6 * b * v ^ 2
+  + (112 / 27) * a ^ 6 * b ^ 2 * v
+
+-- 2. D >= 4 Subcase C: Exact Bernstein Expansion of 3*D^2*(D-1)^2 * g_C(R^2/4)
+--    (D = 4 + d, R = 2 + x*(2 + d), u = 1 - x; all 5 polynomials > 0 for d >= 0):
+  (48 * d ^ 4 + 480 * d ^ 3 + 1680 * d ^ 2 + 2528 * d + 1408) * u ^ 4
+  (48 * d ^ 5 + 768 * d ^ 4 + 4560 * d ^ 3 + 12736 * d ^ 2 + 17088 * d + 8960)
+      * x * u ^ 3
+  (96 * d ^ 5 + 1368 * d ^ 4 + 7560 * d ^ 3 + 20352 * d ^ 2 + 26976 * d + 14208)
+      * x ^ 2 * u ^ 2
+  (48 * d ^ 5 + 688 * d ^ 4 + 3872 * d ^ 3 + 10752 * d ^ 2 + 14848 * d + 8192)
+      * x ^ 3 * u
+  (8 * d ^ 5 + 120 * d ^ 4 + 712 * d ^ 3 + 2096 * d ^ 2 + 3072 * d + 1792) * x ^ 4
+
+-- 3. D >= 4 Subcase D: Exact Remainder 81*D^2*(D-1)^2*P_D - 38016*(u^6+x^6)*(v^3+b^3)
+--    (D = 4 + d, R = 2 + x*(2 + d), E = (1/3 - b/12)*R^2, u = 1 - x, v = 1 - b;
+--     every monomial x^p u^(6-p) b^q v^(3-q) has strictly nonnegative d-polynomial,
+--     giving total minimum constant term 38016 at (p,q) = (0,3)):
+  [u ^ 6 * v ^ 3] 2112 * d ^ 4 + 20352 * d ^ 3 + 66624 * d ^ 2 + 91136 * d + 6016
+  [u ^ 6 * b * v ^ 2]:
+    5520 * d ^ 4 + 54240 * d ^ 3 + 184080 * d ^ 2 + 266112 * d + 140544
+  [u ^ 6 * b ^ 2 * v]:
+    4704 * d ^ 4 + 46848 * d ^ 3 + 162816 * d ^ 2 + 243360 * d + 134784
+  [u ^ 6 * b ^ 3] 1296 * d ^ 4 + 12960 * d ^ 3 + 45360 * d ^ 2 + 68256 * d
+  [x * u ^ 5 * v ^ 3]:
+    4032 * d ^ 5 + 58752 * d ^ 4 + 317376 * d ^ 3 + 796416 * d ^ 2 + 940032 * d +
+    417792
+  [x * u ^ 5 * b * v ^ 2]:
+    10656 * d ^ 5 + 157536 * d ^ 4 + 871776 * d ^ 3 + 2270880 * d ^ 2 + 2831616 * d +
+    1368576
+  [x * u ^ 5 * b ^ 2 * v]:
+    9216 * d ^ 5 + 137664 * d ^ 4 + 774720 * d ^ 3 + 2068416 * d ^ 2 + 2666304 * d +
+    1347840
+  [x * u ^ 5 * b ^ 3]:
+    2592 * d ^ 5 + 38880 * d ^ 4 + 220320 * d ^ 3 + 593568 * d ^ 2 + 772416 * d +
+    393984
+  [x ^ 2 * u ^ 4 * v ^ 3]:
+    2448 * d ^ 6 + 50400 * d ^ 5 + 401040 * d ^ 4 + 1587072 * d ^ 3 +
+    3308160 * d ^ 2 + 3466752 * d + 1425408
+  [x ^ 2 * u ^ 4 * b * v ^ 2]:
+    6516 * d ^ 6 + 136008 * d ^ 5 + 1104948 * d ^ 4 + 4505616 * d ^ 3 +
+    9799488 * d ^ 2 + 10902528 * d + 4893696
+  [x ^ 2 * u ^ 4 * b ^ 2 * v]:
+    5688 * d ^ 6 + 119952 * d ^ 5 + 989352 * d ^ 4 + 4119120 * d ^ 3 +
+    9209952 * d ^ 2 + 10615968 * d + 4987008
+  [x ^ 2 * u ^ 4 * b ^ 3]:
+    1620 * d ^ 6 + 34344 * d ^ 5 + 285444 * d ^ 4 + 1200096 * d ^ 3 +
+    2713824 * d ^ 2 + 3164832 * d + 1503360
+  [x ^ 3 * u ^ 3 * v ^ 3]:
+    480 * d ^ 7 + 14784 * d ^ 6 + 170976 * d ^ 5 + 1000832 * d ^ 4 +
+    3256576 * d ^ 3 + 5944320 * d ^ 2 + 5672960 * d + 2179072
+  [x ^ 3 * u ^ 3 * b * v ^ 2]:
+    1284 * d ^ 7 + 40224 * d ^ 6 + 475908 * d ^ 5 + 2870280 * d ^ 4 +
+    9715824 * d ^ 3 + 18697248 * d ^ 2 + 19169280 * d + 8151552
+  [x ^ 3 * u ^ 3 * b ^ 2 * v]:
+    1128 * d ^ 7 + 35808 * d ^ 6 + 430968 * d ^ 5 + 2655360 * d ^ 4 +
+    9229824 * d ^ 3 + 18351360 * d ^ 2 + 19574784 * d + 8736768
+  [x ^ 3 * u ^ 3 * b ^ 3]:
+    324 * d ^ 7 + 10368 * d ^ 6 + 126036 * d ^ 5 + 785592 * d ^ 4 + 2766096 * d ^ 3 +
+    5575392 * d ^ 2 + 6027264 * d + 2723328
+  [x ^ 4 * u ^ 2 * v ^ 3]:
+    864 * d ^ 7 + 19584 * d ^ 6 + 183936 * d ^ 5 + 925920 * d ^ 4 + 2692608 * d ^ 3 +
+    4517184 * d ^ 2 + 4041216 * d + 1471488
+  [x ^ 4 * u ^ 2 * b * v ^ 2]:
+    2412 * d ^ 7 + 56376 * d ^ 6 + 549036 * d ^ 5 + 2889072 * d ^ 4 +
+    8883216 * d ^ 3 + 16009776 * d ^ 2 + 15737472 * d + 6531840
+  [x ^ 4 * u ^ 2 * b ^ 2 * v]:
+    2196 * d ^ 7 + 52506 * d ^ 6 + 524466 * d ^ 5 + 2840760 * d ^ 4 +
+    9031248 * d ^ 3 + 16915680 * d ^ 2 + 17376768 * d + 7589376
+  [x ^ 4 * u ^ 2 * b ^ 3]:
+    648 * d ^ 7 + 15714 * d ^ 6 + 159246 * d ^ 5 + 875448 * d ^ 4 + 2825280 * d ^ 3 +
+    5369328 * d ^ 2 + 5588352 * d + 2467584
+  [x ^ 5 * u * v ^ 3]:
+    288 * d ^ 7 + 6144 * d ^ 6 + 54816 * d ^ 5 + 264576 * d ^ 4 + 744768 * d ^ 3 +
+    1220352 * d ^ 2 + 1072128 * d + 380928
+  [x ^ 5 * u * b * v ^ 2]:
+    972 * d ^ 7 + 21600 * d ^ 6 + 202572 * d ^ 5 + 1039896 * d ^ 4 +
+    3160944 * d ^ 3 + 5705280 * d ^ 2 + 5679360 * d + 2405376
+  [x ^ 5 * u * b ^ 2 * v]:
+    1008 * d ^ 7 + 22932 * d ^ 6 + 220860 * d ^ 5 + 1168272 * d ^ 4 +
+    3671712 * d ^ 3 + 6873984 * d ^ 2 + 7119360 * d + 3151872
+  [x ^ 5 * u * b ^ 3]:
+    324 * d ^ 7 + 7452 * d ^ 6 + 72576 * d ^ 5 + 388152 * d ^ 4 + 1232496 * d ^ 3 +
+    2327616 * d ^ 2 + 2426112 * d + 1078272
+  [x ^ 6 * v ^ 3]:
+    32 * d ^ 7 + 688 * d ^ 6 + 6240 * d ^ 5 + 30928 * d ^ 4 + 90368 * d ^ 3 +
+    155136 * d ^ 2 + 143360 * d + 15232
+  [x ^ 6 * b * v ^ 2]:
+    132 * d ^ 7 + 2964 * d ^ 6 + 28284 * d ^ 5 + 148812 * d ^ 4 + 466752 * d ^ 3 +
+    873600 * d ^ 2 + 903168 * d + 396288
+  [x ^ 6 * b ^ 2 * v]:
+    156 * d ^ 7 + 3570 * d ^ 6 + 34770 * d ^ 5 + 186960 * d ^ 4 + 600000 * d ^ 3 +
+    1150464 * d ^ 2 + 1221120 * d + 552960
+  [x ^ 6 * b ^ 3]:
+    54 * d ^ 7 + 1242 * d ^ 6 + 12150 * d ^ 5 + 65556 * d ^ 4 + 210816 * d ^ 3 +
+    404352 * d ^ 2 + 428544 * d + 155520
 \end{verbatim}
 }
 

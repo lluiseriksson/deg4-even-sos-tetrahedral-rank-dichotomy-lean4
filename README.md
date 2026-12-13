@@ -43,4 +43,4 @@ cd lean && ./run_lean_checks.sh
 All 56 audited declarations in `lean/Audit.lean` depend strictly on standard Lean axioms `[propext, Classical.choice, Quot.sound]`. See Section 6 (Table 3) of `paper/main.tex` for the complete theorem-by-theorem formalization coverage matrix and bridges (`B1`-`B7`).
 
 ### Layer 4 (Manuscript)
-Compiled 29-page PDF and LaTeX source are in `paper/main.pdf` and `paper/main.tex` (0 LaTeX warnings, 0 overfull/underfull hboxes, 0 em-dashes; full `cert_B` and `cert_C1` rational certificate data in Appendix C).
+Compiled 32-page PDF and LaTeX source are in `paper/main.pdf` and `paper/main.tex` (full `cert_B`, `cert_C1`, and all Theorem 3 Bernstein coefficient tables in Appendix C).
