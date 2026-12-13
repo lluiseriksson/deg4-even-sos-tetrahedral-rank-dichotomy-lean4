@@ -1,0 +1,1981 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,graphicx}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!45!black,
+  urlcolor=blue!60!black,
+  pdftitle={Even-Sector Degree-4 Non-Commutative Sum-of-Squares, Tetrahedral Separation, Universal SU(2) Constant-Link Positivity, and Rank-3 Breakdown in Discrete Lattice Yang-Mills},
+  pdfauthor={Lluis Eriksson}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\newcommand{\U}{\mathrm{U}}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\cU}{\mathcal{U}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\Sf}{S_{\mathrm{f}}}
+\newcommand{\Sh}{S_{\mathrm{h}}}
+\newcommand{\Pstar}{\mathcal{P}_{\mathrm{star}}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ns}{\operatorname{ns}}
+\newcommand{\RePart}{\operatorname{Re}}
+\newcommand{\ImPart}{\operatorname{Im}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\lean}[1]{\begingroup\def\_{\textunderscore\allowbreak}\texttt{\small #1}\endgroup}
+\newcommand{\code}[1]{\begingroup\def\_{\textunderscore\allowbreak}\texttt{\small #1}\endgroup}
+\emergencystretch=3em
+
+\title{\textbf{Even-Sector Degree-4 Non-Commutative Sum-of-Squares,\\
+Tetrahedral Separation, Universal $\SU(2)$ Constant-Link Positivity,\\
+and Rank-3 Breakdown in Discrete Lattice Yang-Mills}}
+
+\author{Lluis Eriksson\\
+\small Independent Researcher, \"Ostersund, Sweden\\
+\small \texttt{editor@airr.science} \quad $\cdot$ \quad \href{https://airr.science}{AIRR.SCIENCE}\\
+\small Code \& Lean 4.36.0 Archive:\\
+\small \url{https://github.com/lluiseriksson/deg4-even-sos-tetrahedral-rank-dichotomy-lean4}}
+
+\date{December 13, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study the discrete finite-lattice sixth-moment spectral-envelope defect $\Delta_D(\cU)$ for
+pure unitary gauge fields on unit hypercubes $[0,1]^4$ and periodic tori $\Lambda = (\Z/L)^D$
+($L \ge 7$), making no claims regarding continuum Yang-Mills theory.
+First, using even-parity word-length-$\le 4$ non-commutative sum-of-squares (NC-SOS) in
+$\R[\Z_2^{*4}]$, we construct two load-bearing exact rational certificates: a 28-square
+Tur\'an-tight certificate at slope $\alpha = \frac{27}{16}$ that strictly improves the odd-rank 4D
+$\SU(2k+1)$ floor of~\cite{EnP6} for every odd $N \ge 3$, and a 51-square non-tight certificate at
+$\alpha = \frac{7}{4}$ that raises the unconditional pure 4D $\SU(3)$ floor to
+$-\frac{885{,}923{,}656}{85{,}766{,}121}$.
+Second, a $\Z_2$-twisted tetrahedral $\SU(2)$ field on $[0,1]^4$ and its direct sums with the
+Tur\'an crystal refute the conjectured universal Tur\'an-tight slope
+$\alpha_{\max}^{\U(\infty)} = \frac{9}{5}$ (\cite[Problem~3]{EnP6}), bracketing
+$\alpha_{\max}^{\U(\infty)} \in [\frac{27}{16}, \frac{16}{9}]$, while a $\U(27)$ mixture of
+Tur\'an and lifted $\Z_6$-monopole cells establishes a barrier at $-\frac{201{,}368}{19{,}683} < -10$
+for rank-free two-invariant cell pipelines.
+Third, retaining the orthogonal staple component yields division-free all-$D$ constant-link
+$\SU(2)$ star and skew-hexagon identities, giving a self-contained proof of $\Delta_D \ge 0$ and
+its zero classification for both $D = 3$ (\cite[Problem~2]{EnP6}) and all $D \ge 4$.
+Fourth, adjoint tetrahedral involutions in $\SO(3,\Q) \subset \SU(3)$
+($\Delta_4/|\Lambda| = -\frac{54{,}532{,}096}{14{,}348{,}907} < 0$) and Weyl-Heisenberg quartets in
+$\SU(N)^4$ ($N \ge 4$) show that $\SU(2)$ is the unique non-abelian $\SU(N)$ group obeying 4D
+constant-link positivity.
+Core algebraic identities, rational NC-SOS certificates, hypercube realizations, and polynomial
+positivity inequalities are checked by zero-float Python and formally proved in Lean~4.36.0, with
+all remaining prose bridges explicitly documented in Section~\ref{sec:verification}.
+\end{abstract}
+
+\tableofcontents
+
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+\subsection{Context and Motivation}
+Positivity of non-commutative polynomials and trace polynomials via sum-of-squares (SOS)
+hierarchies is a central tool in operator algebras, quantum correlations, and lattice gauge
+theory~\cite{HM2004,NPA2008,BKP2016,KMV2022}. In lattice Yang-Mills theory~\cite{Wilson1974},
+semidefinite positivity of Wilson-loop moment matrices has recently been combined with
+Makeenko-Migdal loop equations to extract non-perturbative bounds on plaquette
+averages~\cite{AK2017,KZ2023}. Here we apply exact, machine-verified non-commutative
+sum-of-squares (NC-SOS) in the free-product group algebra $\R[\Z_2^{*4}]$ to a deterministic
+finite-lattice spectral functional. Throughout, ``degree-$4$'' refers to the maximum reduced word
+length $\le 4$ in the Gram basis (so the resulting trace polynomials have word length $\le 8$).
+
+For a pure unitary lattice gauge field $\cU = \{U_\mu(x) \in \U(N)\}$ on the periodic
+$D$-dimensional hypercubic torus $\Lambda = (\Z/L)^D$ ($D \ge 3$, $L \ge 7$; see
+Appendix~\ref{app:defs} for self-contained definitions), let $m(\cU) \in [-1, 1]$ denote the
+average normalized real plaquette trace, let $\Sf(Q) \in [0, 12]$ and $\Sh(Q) \in [0, 8]$ denote
+the normalized plaquette and skew-hexagon Wilson actions on each elementary 3-cube $Q \subset
+\Lambda$, and let $\Pstar(\cU) \ge 0$ denote the Yang-Mills star penalty measuring link-wise
+staple inhomogeneity~\cite{EnP4,EnP5,EnP6}. The sixth-moment spectral-envelope defect
+\begin{equation}
+  \label{eq:defect-def}
+  \frac{\Delta_D(\cU)}{|\Lambda|}
+  \ =\ \binom{D}{3}\bigl(4(1 - m(\cU)^3) - \bar S_{\mathrm{h}}(\cU)\bigr) + \Pstar(\cU)
+\end{equation}
+was introduced in~\cite{EnP4,EnP5,EnP6} as a discrete non-perturbative spectral test comparing
+the sixth-moment trace of the covariant lattice Laplacian against its uniform-plaquette cubic
+benchmark. In~\cite{EnP6}, an exact two-line NC-SOS identity in the odd-parity word-length-$\le 3$
+sector of $\R[\Z_2^{*D}]$ closed the universal $\U(N)$ gap in every dimension $D \ge 3$, proving
+the sharp infimum
+\begin{equation}
+  \label{eq:paper6-univ}
+  \frac{\Delta_D(\cU)}{|\Lambda|\binom{D}{3}} \ \ge\ -4 - \frac{4}{(D-1)^3}
+  \qquad \Bigl(\text{i.e., } \frac{\Delta_4(\cU)}{|\Lambda|} \ge -\frac{448}{27} \approx -16.5926
+  \text{ in } D = 4\Bigr),
+\end{equation}
+tightened the self-contained pure 4D $\SU(3)$ floor to
+$\frac{136 - 160\sqrt{7}}{27} \approx -10.6415$, and proved constant-link $\SU(2)$ positivity
+$\Delta_D \ge 0$ for all $D \ge 4$.
+
+Three mathematical questions remained open after~\cite{EnP6}:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \emph{Higher-degree NC-SOS and the pure 4D $\SU(3)$ window $[-10.6415, -10]$:}
+    Because~\cite{EnP6} used only odd-parity words of length $\le 3$ (achieving Tur\'an-tight
+    linear slope $\alpha_3 = \frac{4}{3}$ on $[0,1]^4$), it left open whether the universal
+    Tur\'an-tight non-abelian 4-cell slope $\alpha_{\max}^{\U(\infty)}$ equals the abelian $\U(1)$
+    value $\frac{9}{5}$ (\cite[Problem~3]{EnP6}) and whether higher-degree rank-free NC-SOS in
+    $\R[\Z_2^{*4}]$ can narrow or close the remaining pure 4D $\SU(3)$ window
+    $[\frac{136 - 160\sqrt{7}}{27}, -10]$.
+  \item \emph{General constant-link $\SU(2)$ positivity in $D = 3$ (\cite[Problem~2]{EnP6}):}
+    The proof of $\Delta_D \ge 0$ in~\cite{EnP6} projected the staple sum onto the parallel axis
+    $v_\mu$, discarding an orthogonal component (which validly lowered $\Pstar$ for $D \ge 4$,
+    with $r_\mu = 0$ treated separately) but introducing $1/r_\mu$ denominators and losing too
+    much positivity to close $D = 3$ (where an orthonormal Pauli frame produces a non-commuting
+    zero).
+  \item \emph{Rank dependence of 4D constant-link positivity:}
+    Does constant-link positivity $\Delta_4 \ge 0$ persist for $\SU(3)$ or higher-rank $\SU(N)$,
+    or is $\SU(2)$ algebraically unique?
+\end{enumerate}
+
+\paragraph{Self-Containedness and Relation to Prior Preprints.}
+Because~\cite{EnP4,EnP5,EnP6} are unrefereed archive preprints by the same author, we state
+explicitly which statements in the present work are self-contained and which are inherited as
+context. Taking~\eqref{eq:defect-def} as the defining finite-lattice functional (restated in
+Appendix~\ref{app:defs}), all four main theorems (Theorems~\ref{thm:deg4-sos},
+\ref{thm:tet-obstruction}, \ref{thm:const-su2}, and~\ref{thm:rank3-breakdown}), the odd-rank trace
+cap (Lemma~\ref{lem:odd-rank-cap}), and the $\SU(3)$ trace cap are proved \emph{completely
+self-containedly} in this paper and its accompanying archive (zero external proof imports). Only
+contextual comparison benchmarks are cited from~\cite{EnP4,EnP5,EnP6}: the earlier degree-3
+parabolic floor restated in Proposition~\ref{prop:p6-restate}, the abelian $\U(1)$ value
+$\alpha_{\max}^{\U(1)} = \frac{9}{5}$ in~\eqref{eq:alpha-cap-un} (which is also witnessed from
+above by the $\Z_6$ monopole constructed directly in Theorem~\ref{thm:tet-obstruction}(c)), the
+earlier rows of Table~\ref{tab:evolution}, and the motivation for Open Problems~1--3.
+
+The present paper refutes $\alpha_{\max}^{\U(\infty)} = \frac{9}{5}$ (bracketing
+$\alpha_{\max}^{\U(\infty)} \in [\frac{27}{16}, \frac{16}{9}]$) and tightens the pure 4D $\SU(3)$
+floor while isolating a two-invariant rank-free barrier; resolves constant-link $\SU(2)$
+positivity self-containedly in $D = 3$ and all $D \ge 4$; and proves a breakdown of 4D
+constant-link positivity that is sharp in the rank parameter $N$ (holding at $N = 2$ and failing
+for every $N \ge 3$). A single geometric motif governs both non-abelian separation phenomena: the
+four regular tetrahedral axes
+\[
+  n_0 = (1,1,1), \quad n_1 = (1,-1,-1), \quad n_2 = (-1,1,-1), \quad n_3 = (-1,-1,1).
+\]
+In the fundamental representation $\SU(2)$ (dressed with the $\Z_2$ $\pi$-flux twist), they refute
+$\alpha_{\max}^{\U(\infty)} = \frac{9}{5}$ on $[0,1]^4$ (Theorem~\ref{thm:tet-obstruction}); in
+the adjoint representation $\SO(3,\Q) \subset \SU(3)$, the same four axes break 4D constant-link
+positivity at rank $3$ (Theorem~\ref{thm:rank3-breakdown}).
+
+\subsection{Definitions and Summary of Main Theorems}
+
+Throughout this paper, a unit 4-hypercube gauge field is a map
+$U : V_4 \times \{0,1,2,3\} \to \U(N)$ on $V_4 = \{0,1\}^4$, with covariant directional
+reflections $T_\mu = \mathrm{covReflection}_4(U)_\mu \in M_{16N}(\C)$ obeying $T_\mu^* = T_\mu$
+and $T_\mu^2 = I_{16N}$ (restated explicitly in Appendix~\ref{app:defs}). The normalized 4-cell
+means are
+\[
+  m_C(U) = \frac{1}{12\cdot 16N}\sum_{i \ne j}\RePart\Tr\bigl((T_i T_j)^2\bigr),
+  \qquad
+  \bar h_C(U) = \frac{1}{24\cdot 16N}\sum_{i,j,k\text{ dist.}}\RePart\Tr\bigl((T_i T_j T_k)^2\bigr),
+\]
+with $\bar S_{\mathrm{f}}(C) = 6(1 - m_C)$ and $\bar S_{\mathrm{h}}(C) = 4(1 - \bar h_C)$
+averaging $\Sf(Q)$ and $\Sh(Q)$ over the $8$ boundary 3-cubes $Q \in \partial[0,1]^4$.
+
+\begin{definition}[Tur\'an-Tight 4-Cell Envelope Slope]
+\label{def:alpha-max}
+For a fixed compact matrix group $G \subseteq \U(N)$, define the \emph{optimal Tur\'an-tight
+linear 4-cell slope} by
+\[
+  \alpha_{\max}^{G}
+  \ :=\ \sup\Bigl\{\alpha \in \R \ :\
+    \bar S_{\mathrm{h}}(U) - \alpha\,\bar S_{\mathrm{f}}(U) \le 8 - 4\alpha
+    \ \text{ for all } U : V_4 \times \{0,1,2,3\} \to G\Bigr\},
+\]
+and define the \emph{universal (rank-free) Tur\'an-tight slope} by
+$\alpha_{\max}^{\U(\infty)} := \inf_{N \ge 1}\alpha_{\max}^{\U(N)}$. Whenever $-I \in G$ (for
+example, $G = \U(N)$ or $\SU(2k)$), the constraint is sharp at the $\Z_2$ 4D Tur\'an crystal
+$(m_C, \bar S_{\mathrm{f}}, \bar S_{\mathrm{h}}) = (\frac{1}{3}, 4, 8)$ for every $\alpha \in \R$
+(for odd-rank $\SU(2k+1)$ where $-I \notin G$, the analogous $\Z_3$-tight $\SU(3)$ line
+$\bar S_{\mathrm{h}} - \alpha \bar S_{\mathrm{f}} \le 6 - 3\alpha$ is used in
+Theorem~\ref{thm:tet-obstruction}(b)); non-tight linear inequalities $\bar S_{\mathrm{h}} -
+\alpha \bar S_{\mathrm{f}} \le B$ with $B > 8 - 4\alpha$ are not constrained by
+$\alpha_{\max}^{G}$.
+\end{definition}
+
+\begin{theorem}[Even-Sector Degree-4 NC-SOS, All-Odd-Rank Improvement, and Pure 4D $\SU(3)$ Floor]
+\label{thm:deg4-sos}
+Let $T_0, T_1, T_2, T_3$ be arbitrary self-adjoint unitary involutions on a finite-dimensional
+complex Hilbert space of dimension $d \ge 1$, and let $U$ be any $\U(N)$ gauge field on $[0,1]^4$
+($N \ge 1$).
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item \textbf{Purely Even-Parity Tur\'an-Tight Degree-4 Certificates ($P_0 = 0$).}
+    In the free-product group algebra $\R[\Z_2^{*4}]$, the purely even-parity blocks $P_2$
+    (14 words of parity $(1,1,0,0)$) and $P_4$ (24 permutations of $(0,1,2,3)$), with $P_0 = 0$
+    identically, admit exact rational pivoted-$LDL^T$ NC-SOS certificates of $28$ representative
+    squares each (before $S_4$-averaging and orbit multiplicity $\mu_{P_2} = 6$) at
+    $\alpha \in \{\frac{3}{2}, \frac{5}{3}, \frac{27}{16}\}$. In particular, for every $N \ge 1$:
+    \begin{align}
+      \alpha = \tfrac{3}{2}:&\qquad 42 - 54 m_C(U) + 24 \bar h_C(U) \ \ge\ 0, \label{eq:cert32}\\
+      \alpha = \tfrac{5}{3}:&\qquad 44 - 60 m_C(U) + 24 \bar h_C(U) \ \ge\ 0
+        \ \Longleftrightarrow\ \sum_{Q \in \partial[0,1]^4}\!\Bigl(\Sh(Q) - \tfrac{5}{3}\Sf(Q)\Bigr)
+        \ \le\ \tfrac{32}{3}, \label{eq:certA}\\
+      \alpha = \tfrac{27}{16}:&\qquad \tfrac{177}{4} - \tfrac{243}{4} m_C(U) + 24 \bar h_C(U) \ \ge\ 0
+        \ \Longleftrightarrow\ \bar S_{\mathrm{h}}(C) \ \le\ \tfrac{91}{8} - \tfrac{81}{8} m_C(U) \notag\\
+      &\qquad \Longleftrightarrow\ \sum_{Q \in \partial[0,1]^4}\!\Bigl(\Sh(Q) - \tfrac{27}{16}\Sf(Q)\Bigr)
+        \ \le\ 10. \label{eq:certB}
+    \end{align}
+    All three inequalities are exact equalities at the 4D Tur\'an $K_{2,2}$ crystal
+    $(m_C, \bar S_{\mathrm{h}}) = (\frac{1}{3}, 8)$, where every individual SOS square of~\eqref{eq:certB}
+    vanishes identically. Note that~\eqref{eq:cert32} and~\eqref{eq:certA} are algebraically
+    implied by~\eqref{eq:certB} together with the trivial bound $\bar S_{\mathrm{h}} \le 8$ (for
+    $\bar S_{\mathrm{f}} \le 4$, larger $\alpha$ is strictly stronger, while for
+    $\bar S_{\mathrm{f}} \ge 4$, every Tur\'an-tight right-hand side satisfies
+    $8 + \alpha(\bar S_{\mathrm{f}} - 4) \ge 8$); thus \code{cert\_B} is the sole load-bearing
+    Tur\'an-tight certificate, while \code{cert\_32} and \code{cert\_A} are retained in the archive
+    only as compact lower-complexity diagnostics of the degree-4 hierarchy.
+  \item \textbf{Strict All-Odd-Rank 4D $\SU(2k+1)$ Improvement.}
+    For every odd $N = 2k+1 \ge 3$ with $c_N = \cos(\pi/N) \in [\frac{1}{2}, 1)$ and every pure
+    $\SU(N)$ gauge field $\cU$ on $(\Z/L)^4$ ($L \ge 7$), combining~\eqref{eq:certB} with the
+    odd-rank trace cap $\bar S_{\mathrm{h}}(\cU) \le 4(1 + c_N)$ yields
+    $m_{\mathrm{lin}}(c_N) = \frac{59 - 32 c_N}{81} \in (\frac{1}{3}, \frac{43}{81}]$ and
+    \begin{equation}
+      \label{eq:odd-rank-deg4}
+      \frac{\Delta_4(\cU)}{|\Lambda|} \ \ge\ -16 c_N - 16\left(\frac{59 - 32 c_N}{81}\right)^{\!3}.
+    \end{equation}
+    Because $6561\bigl(3 m_{\mathrm{lin}}(c)^2 + 2 m_{\mathrm{lin}}(c) - (3 - 2c)\bigr) =
+    -6(1 - c)(512 c - 53) < 0$ for every $c \in (\frac{53}{512}, 1)$, the
+    floor~\eqref{eq:odd-rank-deg4} strictly beats the degree-3 parabolic floor
+    $-16 c_N - 16 m_*(4, c_N)^3$ of~\cite{EnP6} (restated in Proposition~\ref{prop:p6-restate})
+    for \emph{every} odd $N \ge 3$ (giving $-\frac{5{,}523{,}640}{531{,}441} \approx -10.393703$ at
+    $N = 3$).
+  \item \textbf{Improved Self-Contained Pure 4D $\SU(3)$ Floor ($> -10.33$).}
+    Activating the 13-word $(0,0,0,0)$-parity block $P_0$ yields an exact rational strictly
+    positive-definite 51-representative-square non-tight NC-SOS certificate \code{cert\_C1} ($\alpha = \frac{7}{4}$,
+    $c_{\mathrm{id}} = \frac{316}{7}$, $c_{\mathrm{pl}} = -63$, $c_{\mathrm{hx}} = 24$) proving
+    unconditionally for every $\U(N)$ field on $[0,1]^4$:
+    \begin{equation}
+      \label{eq:certC1}
+      \bar S_{\mathrm{h}}(C) \ \le\ \frac{242}{21} - \frac{21}{2}\, m_C(U).
+    \end{equation}
+    Averaging~\eqref{eq:certC1} over all $|\Lambda|$ unit 4-cells of $(\Z/L)^4$ ($L \ge 7$) and
+    intersecting with the self-contained $\SU(3)$ trace cap $\bar S_{\mathrm{h}}(\cU) \le 6$ at
+    $m_* = \frac{232}{441} \approx 0.526077$ proves unconditionally for every pure 4D $\SU(3)$
+    lattice gauge field $\cU$ on $(\Z/L)^4$ ($L \ge 7$):
+    \begin{equation}
+      \label{eq:su3-record}
+      \frac{\Delta_4(\cU)}{|\Lambda|} \ \ge\ -\frac{885{,}923{,}656}{85{,}766{,}121}
+      \ \approx\ -10.329529 \ >\ -\frac{1033}{100},
+    \end{equation}
+    which narrows the gap between the previous floor of~\cite{EnP6} ($\approx -10.6415$) and the
+    two-invariant rank-free barrier $-\frac{201{,}368}{19{,}683} \approx -10.2306$ of
+    Theorem~\ref{thm:tet-obstruction}(c) to a margin of $0.099$, and widens the pure 4D $\SU(3)$
+    separation above the universal floor $-\frac{448}{27}$ to
+    $\frac{537{,}158{,}648}{85{,}766{,}121} \approx +6.263063 > +\frac{6263}{1000}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Tetrahedral Separation and Two-Invariant Rank-Free $\U(N)$ Barrier Below $-10$]
+\label{thm:tet-obstruction}
+\leavevmode
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item \textbf{Refutation of $\alpha_{\max}^{\U(\infty)} = \frac{9}{5}$ and Cap for All $N \ge 2$ (\cite[Problem~3]{EnP6}).}
+    Define the $\Z_2$-twisted tetrahedral $\SU(2)$ field on $[0,1]^4$ by
+    \begin{equation}
+      \label{eq:tet-field}
+      U_\mu^{\mathrm{tet}}(v) \ =\ (-1)^{\sum_{\nu < \mu} v_\nu}\,
+      \frac{i}{\sqrt{3}}\bigl(n_\mu \cdot \vec{\sigma}\bigr) \ \in\ \SU(2)
+      \quad (v \in \{0,1\}^4,\ \mu \in \{0,1,2,3\}).
+    \end{equation}
+    Every plaquette of $U^{\mathrm{tet}}$ has normalized trace $+\frac{7}{9}$ and every
+    skew-hexagon has normalized trace $+\frac{5}{27}$, so
+    \[
+      m_C(U^{\mathrm{tet}}) = \frac{7}{9}, \qquad
+      \bar S_{\mathrm{f}}(U^{\mathrm{tet}}) = \frac{4}{3}, \qquad
+      \bar S_{\mathrm{h}}(U^{\mathrm{tet}}) = \frac{88}{27}.
+    \]
+    Consequently $\bar S_{\mathrm{h}} - \frac{9}{5}\bar S_{\mathrm{f}} = \frac{116}{135} >
+    \frac{4}{5}$, strictly violating the abelian $\U(1)$ Tur\'an-tight envelope at
+    $\alpha = \frac{9}{5}$. More generally, for every integer $N \ge 2$, the unitary field
+    $U^{\mathrm{tet}}$ ($N = 2$) or $U^{\mathrm{tet}} \oplus (U^{\mathrm{Tur}})^{\oplus(N-2)} \in
+    \U(N)$ ($N \ge 3$; note that these higher-rank witnesses are $\U(N)$-valued rather than
+    $\SU(N)$-valued, and $\alpha_{\max}^{\SU(N)}$ for $N \ge 3$ is not addressed beyond part~(b))
+    violates $\bar S_{\mathrm{h}} - \alpha \bar S_{\mathrm{f}} \le 8 - 4\alpha$ whenever
+    $\alpha > \frac{16}{9}$. Hence every Tur\'an-tight linear 4-cell inequality valid on
+    $\U(N)$ ($N \ge 2$) (in particular, every Tur\'an-tight rank-free NC-SOS certificate of any
+    degree in $\R[\Z_2^{*4}]$) has $\alpha \le \frac{16}{9}$, giving\footnote{The lower side of
+    $\alpha_{\max}^{\U(1)} = \frac{9}{5}$ is cited as context from~\cite{EnP6} rather than
+    re-proved here and is not needed for $\alpha_{\max}^{\U(N)} \le \frac{16}{9} < \frac{9}{5}$;
+    the $\Z_6$ monopole of part~(c) witnesses $\alpha_{\max}^{\U(1)} \le \frac{9}{5}$ directly.}
+    \begin{equation}
+      \label{eq:alpha-cap-un}
+      \alpha_{\max}^{\U(\infty)} \ \le\ \alpha_{\max}^{\U(N)} \ \le\ \frac{16}{9} \ \approx\ 1.7778
+      \ <\ \frac{9}{5} \ =\ \alpha_{\max}^{\U(1)} \qquad (\forall\, N \ge 2).
+    \end{equation}
+  \item \textbf{Non-Abelian $\SU(3)$ Witness Cap Strictly Below the Abelian $\Z_6$-Monopole Witness Cap ($\frac{310}{171} < \frac{11}{6}$).}
+    In $\SU(3)$, the center $\Z_3$ Tur\'an crystal $U_0 = U_2 = I_3$, $U_1(v) = \omega^{v_0} I_3$,
+    $U_3(v) = \omega^{v_2} I_3$ ($\omega = e^{2\pi i/3}$) attains $(\bar S_{\mathrm{f}},
+    \bar S_{\mathrm{h}}) = (3, 6)$, while the abelian maximal-torus field
+    $\diag(U^{\Z_6}, (U^{\Z_6})^*, 1) \in \U(1)^2 \subset \SU(3)$ attains $(1, \frac{7}{3})$,
+    giving an abelian upper cap $\frac{6 - 7/3}{3 - 1} = \frac{11}{6}$ on slopes of linear bounds
+    $\bar S_{\mathrm{h}} - \alpha\bar S_{\mathrm{f}} \le 6 - 3\alpha$. The non-abelian
+    block-diagonal embedding $U^{\mathrm{tet}}\oplus 1 \in \SU(3)$ on $[0,1]^4$ attains
+    $(m_C, \bar S_{\mathrm{f}}, \bar S_{\mathrm{h}}) = (\frac{23}{27}, \frac{8}{9},
+    \frac{176}{81})$, strictly lowering this upper cap to
+    $\alpha \le \frac{310}{171} \approx 1.8129 < \frac{11}{6} \approx 1.8333$. (Establishing an
+    unconditional separation between the abelian maximal-torus optimum and $\frac{310}{171}$
+    would additionally require a lower bound $> \frac{310}{171}$ valid on all
+    $\U(1)^2 \subset \SU(3)$ cells.)
+  \item \textbf{Two-Invariant Rank-Free $\U(N)$ Pipeline Barrier at $-\frac{201{,}368}{19{,}683} < -10$.}
+    Let $\zeta = e^{i\pi/3} = \frac{1}{2} + \frac{\sqrt{3}}{2} i \in \U(1)$. The lifted
+    3D$\to$4D $\Z_6$ monopole $U^{\Z_6}$ on the single unit 4-cell $[0,1]^4$ given by
+    \begin{equation}
+      \label{eq:z6-monopole}
+      U_0(v) = 1,\quad U_1(v) = \zeta^{-v_2 + v_3 - 2 v_2 v_3},\quad
+      U_2(v) = \zeta^{v_3(2 v_1 - 1)},\quad U_3(v) = 1
+    \end{equation}
+    attains $(m_C, \bar S_{\mathrm{h}}) = (\frac{3}{4}, \frac{7}{2})$. Taking block-diagonal
+    direct sums on $[0,1]^4$ with the $\Z_2 \subset \U(1)$ 4D Tur\'an crystal
+    ($U_0 = U_2 = 1$, $U_1(v) = (-1)^{v_0}$, $U_3(v) = (-1)^{v_2}$; $(m_C, \bar S_{\mathrm{h}}) =
+    (\frac{1}{3}, 8)$) produces single-cell configurations:
+    \begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+      \item $U^{\U(5)} = (U^{\mathrm{Tur}})^{\oplus 3} \oplus (U^{\Z_6})^{\oplus 2} \in \U(5)$
+        with $(m_C, \bar S_{\mathrm{h}}) = (\frac{1}{2}, \frac{31}{5})$, violating
+        $\bar S_{\mathrm{h}} \le 6$ at $m_C = \frac{1}{2}$;
+      \item $U^{\U(27)} = (U^{\mathrm{Tur}})^{\oplus 15} \oplus (U^{\Z_6})^{\oplus 12} \in \U(27)$
+        with $(m_C, \bar S_{\mathrm{h}}) = (\frac{14}{27}, 6)$ and cell defect
+        \begin{equation}
+          \label{eq:u27-barrier}
+          4\bigl(4(1 - m_C^3) - \bar S_{\mathrm{h}}\bigr)
+          \ =\ -\frac{201{,}368}{19{,}683} \ \approx\ -10.230554 \ <\ -10.
+        \end{equation}
+    \end{itemize}
+    Hence any proof pipeline that derives a global 4D $\SU(3)$ lower bound by taking a
+    \emph{jointly concave} function $F : [-1, 1] \times [0, 8] \to \R$ obeying
+    $F(m_C(U), \bar S_{\mathrm{h}}(U)) \ge 0$ on all $\U(N)$ single-cell fields $U$ on $[0,1]^4$
+    (which transfers to global torus means $F(m(\cU), \bar S_{\mathrm{h}}(\cU)) \ge 0$ by Jensen's
+    inequality; in particular, every linear rank-free $\U(N)$ cell inequality, and every rank-free
+    NC-SOS inequality in $\R[\Z_2^{*4}]$ supported on $\{1, \text{plaquette},
+    \text{skew-hexagon}\}$), and minimizing $4(4(1 - m^3) - \bar S_{\mathrm{h}})$ over
+    $\{F(m, \bar S_{\mathrm{h}}) \ge 0,\ \bar S_{\mathrm{h}} \le 6\}$ with $\Pstar \ge 0$, cannot
+    yield a lower bound stronger than $-\frac{201{,}368}{19{,}683}$. (Bounds exploiting rank-3
+    Cayley-Hamilton identities, star-penalty couplings, or additional trace classes are not
+    excluded.)
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Universal Constant-Link $\SU(2)$ Identities and Self-Contained Positivity for All $D \ge 3$]
+\label{thm:const-su2}
+Let $D \ge 1$ and let $q_0, \dots, q_{D-1} \in S^3 \cong \SU(2)$ be arbitrary unit quaternions
+$q_\mu = (w_\mu, v_\mu)$ ($w_\mu \in \R$, $v_\mu \in \R^3$, $w_\mu^2 + \|v_\mu\|^2 = 1$). Define
+the $3\times 3$ symmetric positive-semidefinite frame matrix
+$M = \sum_{\mu=0}^{D-1} v_\mu v_\mu^T \in \mathrm{Sym}_3^+(\R)$, with elementary symmetric
+invariants $R = \Tr(M) = \sum_\mu r_\mu$ ($r_\mu = \|v_\mu\|^2$),
+$E = e_2(M) = \sum_{\mu < \nu} c_{\mu\nu}$ ($c_{\mu\nu} = \|v_\mu \times v_\nu\|^2$), and
+$\det(M) = e_3(M)$.
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item \textbf{Singularity-Free All-$D$ Star and Skew-Hexagon Identities.}
+    For every $D \ge 2$ (and trivially for~\eqref{eq:star-id} at $D = 1$, where there are no
+    plaquettes so $E = \det M = \Pstar = 0$, while $m$ is undefined at $D = 1$), the constant-link
+    Yang-Mills star penalty satisfies the exact division-free identity
+    \begin{equation}
+      \label{eq:star-id}
+      \Pstar(q_0, \dots, q_{D-1}) \ =\ 8\left(R E + 3\det(M) - \frac{4}{D}\, E^2\right).
+    \end{equation}
+    Moreover, for every triple $q_\mu, q_\nu, q_\rho \in S^3$, the constant-link skew-hexagon
+    action satisfies $\Sh(q_\mu, q_\nu, q_\rho) = 8(w_\rho^2 c_{\mu\nu} + w_\mu^2 c_{\nu\rho} +
+    w_\nu^2 c_{\rho\mu}) + 8\det(v_\mu, v_\nu, v_\rho)^2$, which sums over all $\binom{D}{3}$
+    triples for every $D \ge 3$ to
+    \begin{equation}
+      \label{eq:hex-all-d}
+      \sum_{\mu < \nu < \rho} \Sh(q_\mu, q_\nu, q_\rho)
+      \ =\ 8(D - 2) E - 8 R E + 8\sum_{\mu < \nu}(r_\mu + r_\nu) c_{\mu\nu} + 8\det(M).
+    \end{equation}
+    Consequently, for every $D \ge 3$ and every constant-link $\SU(2)$ field on $(\Z/L)^D$:
+    \begin{equation}
+      \label{eq:delta-all-d}
+      \frac{\Delta_D}{|\Lambda|}
+      \ =\ 16 R E - 8\sum_{\mu<\nu}(r_\mu + r_\nu) c_{\mu\nu} + 16\det(M)
+           - \frac{32(2D - 3)}{D(D-1)} E^2 + \frac{128(D - 2)}{3 D^2(D-1)^2} E^3.
+    \end{equation}
+  \item \textbf{Unconditional Positivity and Zero Classification in $D = 3$ (\cite[Problem~2]{EnP6}).}
+    For all $q_0, q_1, q_2 \in S^3$, $\Delta_3(q_0, q_1, q_2) \ge 0$, with equality if and only
+    if either
+    \begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=1pt]
+      \item $q_0, q_1, q_2$ are pairwise commuting ($E = 0$), or
+      \item $(v_0, v_1, v_2)$ is an orthonormal frame in $\R^3$ with $w_0 = w_1 = w_2 = 0$
+        (i.e., $R = 3$, $E = 3$, $\det M = 1$, conjugate in $\SU(2)$ to the purely imaginary Pauli
+        triple $(i\sigma_x, i\sigma_y, i\sigma_z)$ up to signs, where $m = -1$, $\Sh = 8$, and
+        $\Pstar = 0$).
+    \end{enumerate}
+  \item \textbf{Self-Contained Unified Positivity and Zero Classification for All $D \ge 4$.}
+    For every integer $D \ge 4$ and all $q_0, \dots, q_{D-1} \in S^3$,
+    $\Delta_D(q_0, \dots, q_{D-1}) \ge 0$, with equality if and only if $q_0, \dots, q_{D-1}$ are
+    pairwise commuting ($E = 0$). In particular, $D = 3$ is the unique dimension among $D \ge 3$
+    admitting a non-commuting constant-link $\SU(2)$ zero.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Rank-3 Breakdown of 4D Constant-Link Positivity for $\SU(N)$, $N \ge 3$]
+\label{thm:rank3-breakdown}
+\leavevmode
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item \textbf{$\SU(3)$ Adjoint Tetrahedral Counterexample.}
+    For the four tetrahedral axes $n_\mu \in \{\pm 1\}^3$, the rational involutions
+    \begin{equation}
+      \label{eq:tet-so3}
+      U_\mu^{\mathrm{adj}} \ =\ \frac{2}{3}\, n_\mu n_\mu^T - I_3 \ \in\ \SO(3,\Q) \subset \SU(3)
+      \qquad (\mu = 0,1,2,3)
+    \end{equation}
+    satisfy $(U_\mu^{\mathrm{adj}})^T = U_\mu^{\mathrm{adj}}$, $(U_\mu^{\mathrm{adj}})^2 = I_3$,
+    and $\det(U_\mu^{\mathrm{adj}}) = 1$, with every plaquette trace equal to $\frac{115}{243}$,
+    every skew-hexagon trace equal to $-\frac{629}{2187}$ ($\bar S_{\mathrm{h}} = \frac{11{,}264}{2187}$),
+    exact star penalty $\Pstar = \frac{16{,}384}{6561}$, and strictly negative 4D defect:
+    \begin{equation}
+      \label{eq:su3-neg}
+      \frac{\Delta_4(U^{\mathrm{adj}})}{|\Lambda|}
+      \ =\ -\frac{54{,}532{,}096}{14{,}348{,}907} \ \approx\ -3.8004355 \ <\ 0.
+    \end{equation}
+  \item \textbf{Non-Commuting Zero in 4D Constant-Link $\SU(3)$.}
+    Let $X, Z \in \SU(3)$ be the $3\times 3$ Weyl-Heisenberg shift and clock matrices obeying
+    $XZ = \omega ZX$ ($\omega = e^{2\pi i/3}$). The quartet $(X, Z, XZ, XZ^2) \in \SU(3)^4$ is
+    strictly non-commuting ($XZ \ne ZX$) and attains $m = -\frac{1}{2}$,
+    $\bar S_{\mathrm{h}} = \frac{9}{2}$, $\Pstar = 0$, and $\Delta_4 = 0$.
+  \item \textbf{Universal Breakdown for Every $N \ge 4$.}
+    For every integer $N \ge 4$, let $X_N, Z_N \in \SU(N)$ be unitary matrices (obtained by
+    multiplying the standard $N\times N$ shift and clock matrices by scalar determinant-fixing
+    phases) satisfying $X_N Z_N = e^{2\pi i/N} Z_N X_N$, and set
+    $\gamma_N := \cos(2\pi/N) \in [0, 1)$.
+    The constant-link quartet $(X_N, X_N, Z_N, Z_N) \in \SU(N)^4$ attains
+    $m = \frac{1 + 2\gamma_N}{3}$, $\bar S_{\mathrm{h}} = 4(1 - \gamma_N^2)$, $\Pstar = 0$, and
+    strictly negative 4D defect
+    \begin{equation}
+      \label{eq:sun-neg}
+      \frac{\Delta_4(X_N, X_N, Z_N, Z_N)}{|\Lambda|}
+      \ =\ -\frac{16}{27}(1 - \gamma_N)^2(8\gamma_N + 1) \ <\ 0 \qquad (\forall\, N \ge 4),
+    \end{equation}
+    equaling $-\frac{16}{27}$ at $N = 4$ ($\gamma_4 = 0$). Combining our self-contained $D = 4$
+    $\SU(2)$ theorem (Theorem~\ref{thm:const-su2}(c)) with parts~(a) and~(c) above, the breakdown
+    is sharp in the rank parameter $N$: $\SU(2)$ is the \emph{unique} non-abelian $\SU(N)$ group
+    obeying 4D constant-link positivity.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Evolution of 4D spectral-envelope lower bounds across the series
+(\cite{EnP4,EnP5,EnP6} and this work) for pure gauge fields on periodic tori $(\Z/L)^4$
+($L \ge 7$). Rows 1--3 quote the bounds claimed in the unrefereed preprints~\cite{EnP4,EnP5,EnP6};
+Row 4 is proved unconditionally and self-containedly in this work. The final row is not an $\SU(3)$
+infimum, but the Theorem~\ref{thm:tet-obstruction}(c) ceiling (Section~\ref{sec:obstruction},
+eq.~\eqref{eq:u27-barrier}) on any two-invariant $(m_C, \bar S_{\mathrm{h}})$ rank-free proof
+pipeline.}
+\label{tab:evolution}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Work & 4D Slope $\alpha$ & 4D $\U(N)$ Floor & Pure 4D $\SU(3)$ Floor & $\SU(3) - (-\frac{448}{27})$ \\
+\midrule
+Paper~\#4~\cite{EnP4} & $1$ (3-cube) & $-\frac{176}{9} \approx -19.5556$ & $-\frac{176}{9} \approx -19.5556$ & $-\frac{80}{27} \approx -2.9630$ \\
+Paper~\#5~\cite{EnP5} & $1.25$ (quartic) & $-\frac{1689}{100} = -16.8900$ & $-\frac{8494}{729} \approx -11.6516$ & $+4.9410$ \\
+Paper~\#6~\cite{EnP6} & $\frac{4}{3}$ (deg-3 odd) & $-\frac{448}{27}$ (exact) & $\frac{136-160\sqrt{7}}{27} \approx -10.6415$ & $+5.9511$ \\
+\textbf{This work} & $\frac{27}{16}$ (Tur.), $\frac{7}{4}$ & $-\frac{448}{27}$ (exact) & $-\frac{885{,}923{,}656}{85{,}766{,}121} \approx -10.3295$ & $+6.2631$ \\
+\midrule
+\multicolumn{5}{@{}p{0.96\linewidth}@{}}{\emph{Two-invariant rank-free pipeline ceiling (Thm.~\ref{thm:tet-obstruction}):} $\alpha_{\max}^{\U(\infty)} \le \frac{16}{9} < \frac{9}{5}$; pipeline floor $\le -\frac{201{,}368}{19{,}683} \approx -10.2306$ (margin $0.099$).} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Even-Sector Degree-4 NC-SOS and the Pure 4D \texorpdfstring{$\SU(3)$}{SU(3)} Floor}
+\label{sec:deg4-sos}
+
+\subsection{Free-Product Parity Grading and \texorpdfstring{$S_4$ / $S_2\times S_2$}{S4 / S2xS2} Block Reduction}
+Let $\Gamma_4 = \Z_2^{*4} = \langle t_0, t_1, t_2, t_3 \mid t_\mu^2 = 1 \rangle$ be the free
+product of four copies of $\Z_2$, and consider the $\Z_2^4$-parity grading
+$\pi : \Gamma_4 \to \Z_2^4$ counting the mod-2 multiplicity of each generator $t_\mu$ in a reduced
+word $w$. For any sign twist $\varepsilon \in \{\pm 1\}^4$, replacing $T_\mu \mapsto
+\varepsilon_\mu T_\mu$ leaves the self-adjoint involution relations $T_\mu^2 = I$ and every target
+trace $\tr(I)$, $\tr\bigl((T_i T_j)^2\bigr)$, $\tr\bigl((T_i T_j T_k)^2\bigr)$ invariant, while
+multiplying any word $w$ of parity $\pi(w)$ by $\prod_\mu \varepsilon_\mu^{\pi(w)_\mu}$. Averaging
+any Gram matrix over all $2^4 = 16$ sign twists eliminates every cross-term between distinct
+parities $\pi(w_i) \ne \pi(w_j)$; consequently, any $S_4$-invariant NC-SOS certificate matching a
+linear combination of $1$, $(T_i T_j)^2$, and $(T_i T_j T_k)^2$ may be assumed without loss of
+generality to be block-diagonal across the 16 parity sectors of $\Z_2^4$.
+
+Up to $S_4$ permutation symmetry, words of reduced length $\le 4$ fall into five orbit types:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item \emph{Odd-parity sectors (length $\le 3$):} $P_1$ (4 words of parity $(1,0,0,0)$) and
+    $P_3$ (6 words of parity $(1,1,1,0)$). In~\cite{EnP6}, an odd-parity linear combination
+    yielded the two-line NC-SOS identity and the degree-3 Tur\'an-tight slope $\alpha_3 = \frac{4}{3}$.
+  \item \emph{Even-parity sectors (length $\le 4$):}
+    \begin{enumerate}[label=(\roman*),leftmargin=1.8em,itemsep=1pt]
+      \item $P_0$ (orbit size $1$, parity $(0,0,0,0)$): $13$ words, namely the empty word $()$
+        together with the $12$ length-4 commutators $t_i t_j t_i t_j$ ($i \ne j$).
+      \item $P_2$ (orbit size $6$, parity $(1,1,0,0)$): $14$ reduced words for the representative
+        pair $\{0,1\}$, namely the $2$ length-2 words $(0,1),(1,0)$ together with the $12$
+        length-4 words $(0,s,1,s)$, $(1,s,0,s)$, $(s,0,1,s)$, $(s,0,s,1)$, $(s,1,0,s)$, and
+        $(s,1,s,0)$ for each spectator generator $s \in \{2,3\}$.
+      \item $P_4$ (orbit size $1$, parity $(1,1,1,1)$): all $24$ permutations of $(0,1,2,3)$.
+    \end{enumerate}
+\end{itemize}
+
+For every pair $(w_i, w_j)$ inside any of the three even-parity blocks $B \in \{P_0, P_2, P_4\}$,
+the cyclic reduction of $w_i^{-1} w_j$ has length at most $8$ and parity $(0,0,0,0)$. Under cyclic
+shifts, word reversal, and $S_4$ relabeling of generators, all $13^2 + 14^2 + 24^2 = 941$ products
+collapse onto exactly $14$ canonical trace classes $\tau_0, \dots, \tau_{13}$ (listed in full in
+Table~\ref{tab:classes} of Appendix~\ref{app:defs}), with $\tau_0 = ()$ giving $\dim$,
+$\tau_1 = (0,1,0,1)$ giving $m_C$, $\tau_3 = (0,1,2,0,1,2)$ giving $\bar h_C$, and the remaining
+11 classes ($\tau_2, \tau_4, \dots, \tau_{13}$) having coefficients constrained to cancel
+identically to $0$ in the total class sum.
+
+\subsection{Exact Symmetry Block-Diagonalization, Odd-Rank Cap, and Proof of Theorem~\ref{thm:deg4-sos}}
+A direct SDP over $(P_0, P_2, P_4)$ involves dense $13\times 13$, $14\times 14$, and $24\times 24$
+matrices whose Tur\'an-tight solutions are computationally observed in \code{src/certs\_exact.py}
+to have high-dimensional kernels (a $(6,4,6)$ nullspace across $(P_0, P_2, P_4)$; for \code{cert\_B}
+in $P_2 \oplus P_4$, the $10$ and $18$ squares directly exhibit the kernels of dimensions
+$14 - 10 = 4$ and $24 - 18 = 6$), impeding naive rational rounding. Two structural reductions
+overcome this:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \textbf{Exact $S_2\times S_2$ and $S_4$ Integer Projection:} The stabilizer of $P_2$ is
+    $S_2(\{0,1\}) \times S_2(\{2,3\})$ of order $4$, whose four 1-dimensional characters decompose
+    $\Q^{14}$ orthogonally into four exact integer blocks of dimensions $(4, 3, 4, 3)$. The
+    stabilizer of $P_4$ is $S_4$ of order $24$; as the regular representation
+    $\Q[S_4] \cong 1 \oplus 1' \oplus 2^{\oplus 2} \oplus 3^{\oplus 3} \oplus (3')^{\oplus 3}$
+    (over the five irreducible representations $1, 1', 2, 3, 3'$ of dimensions $1, 1, 2, 3, 3$),
+    $\Q^{24}$ splits into exact integer blocks of sizes $(1,1,2,2,3,3,3,3,3,3)$. Likewise,
+    $P_0 = \Q\cdot () \oplus \Q[\{(i,j) : i \ne j\}]$ decomposes under $S_4$ as
+    $1^{\oplus 2} \oplus 2 \oplus 3^{\oplus 2} \oplus 3'$, giving exact blocks of sizes
+    $(2,1,1,2,2,2,1,1,1)$.
+  \item \textbf{Search Heuristic $P_0 = 0$ on the Tur\'an-Tight Face:} As a computational search
+    heuristic (not needed in the proof itself), on the Tur\'an-tight line
+    $c_{\mathrm{id}} + \frac{1}{3} c_{\mathrm{pl}} - 24 = 0$ (where $c_{\mathrm{pl}} = -36\alpha$
+    and $c_{\mathrm{hx}} = 24$), setting the entire $P_0$ block to zero and eliminating the Tur\'an
+    kernel inside $P_2 \oplus P_4$ is computationally observed to leave strictly positive-definite
+    reduced blocks of size $\le 3\times 3$, so exact rational rounding followed by pivoted $LDL^T$
+    factorization produces compact rational certificates immediately (the resulting identities are
+    then verified independently in exact integer-cleared arithmetic and Lean~4).
+\end{enumerate}
+
+For self-containment, we also prove the odd-rank $\SU(2k+1)$ trace cap and restate the degree-3
+comparison floor of~\cite{EnP6}.
+
+\begin{lemma}[Self-Contained Odd-Rank $\SU(2k+1)$ Trace Cap]
+\label{lem:odd-rank-cap}
+For every odd integer $N = 2k+1 \ge 3$ and every matrix $W \in \SU(N)$,
+$\frac{1}{N}\RePart\Tr(W) \ge -\cos(\pi/N)$. Consequently, every $\SU(N)$ gauge field satisfies
+$\Sh(Q) \le 4(1 + \cos(\pi/N))$ on every 3-cube $Q$, and hence $\bar S_{\mathrm{h}}(\cU) \le
+4(1 + c_N)$ with $c_N = \cos(\pi/N)$.
+\end{lemma}
+
+\begin{proof}
+Diagonalize $W \in \SU(N)$ with eigenvalues $e^{i\theta_1}, \dots, e^{i\theta_N}$ obeying
+$\sum_{j=1}^N \theta_j \equiv 0 \pmod{2\pi}$, and set $\phi_j := \theta_j - \pi$. Because $N$ is
+odd, $\sum_{j=1}^N \phi_j \equiv \pi \pmod{2\pi}$, and
+$-\RePart\Tr(W) = \sum_{j=1}^N \cos\phi_j$. At a global maximum of $f(\phi) = \sum_{j=1}^N
+\cos\phi_j$ on the compact torus $\sum \phi_j \equiv \pi \pmod{2\pi}$, the Lagrange multiplier
+condition gives $\sin\phi_1 = \dots = \sin\phi_N$, so there exists $\psi \in [-\frac{\pi}{2},
+\frac{\pi}{2}]$ such that $p$ angles equal $\psi$ and $q = N - p$ angles equal $\pi - \psi$
+modulo $2\pi$, giving $f(\phi) = (p - q)\cos\psi$.
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item If $q$ is even, then $(p - q)\psi \equiv \pi \pmod{2\pi}$ with $|p - q| \le N$ odd.
+    If $|p - q| = 1$, no solution exists in $[-\frac{\pi}{2}, \frac{\pi}{2}]$ (and in any case
+    $|f(\phi)| \le 1 < N\cos(\frac{\pi}{N})$ for $N \ge 3$). If $|p - q| \ge 3$, then
+    $|\psi| \ge \frac{\pi}{|p - q|}$, so
+    $f(\phi) \le |p - q|\cos(\frac{\pi}{|p - q|}) \le N\cos(\frac{\pi}{N})$ because
+    $k \mapsto k\cos(\frac{\pi}{k})$ is strictly increasing on integers $k \ge 1$ (on real
+    $k \ge 2$, its derivative is $\cos(\frac{\pi}{k}) + \frac{\pi}{k}\sin(\frac{\pi}{k}) > 0$).
+  \item If $q$ is odd, then $q \ge 1$ so $p - q \le N - 2$. Since $\psi \in [-\frac{\pi}{2},
+    \frac{\pi}{2}]$ gives $\cos\psi \ge 0$, we obtain
+    $f(\phi) = (p - q)\cos\psi \le (N - 2)\cos\psi \le N - 2 < N\cos(\frac{\pi}{N})$ (including
+    when $p - q \le 0$, where $f(\phi) \le 0$), because
+    $1 - \cos(\frac{\pi}{N}) < \frac{\pi^2}{2N^2} \le \frac{\pi^2}{6N} < \frac{2}{N}$ for all
+    $N \ge 3$.
+\end{itemize}
+Thus $\RePart\Tr(W) \ge -N\cos(\pi/N)$, attained when all $\phi_j = \pi/N$ (for example, at
+$N = 3$ by $W = e^{4\pi i/3} I_3$ with $\theta_j = \pi + \frac{\pi}{3} = \frac{4\pi}{3}$,
+giving $\det W = e^{4\pi i} = 1$ and $\RePart\Tr(W) = -\frac{3}{2}$).
+\end{proof}
+
+\begin{proposition}[Restated 4D Degree-3 Odd-Rank Floor of~\cite{EnP6}]
+\label{prop:p6-restate}
+In~\cite[Theorems~1 and~3]{EnP6}, the odd-parity degree-3 NC-SOS identity establishes the
+parabolic ceiling $\bar S_{\mathrm{h}}(C) \le 8 - 2(1 + m_C)(3 m_C - 1)$ for all $\U(N)$ fields on
+$[0,1]^4$. Intersecting this parabolic ceiling with $\bar S_{\mathrm{h}} \le 4(1 + c_N)$ yields
+the unique positive root $m_*(4, c_N) \in (\frac{1}{3}, 1)$ of
+$Q_4(m) := 3 m^2 + 2 m - (3 - 2 c_N) = 0$ and the 4D odd-rank floor
+$\Delta_4(\cU)/|\Lambda| \ge -16 c_N - 16 m_*(4, c_N)^3$ (which equals
+$\frac{136 - 160\sqrt{7}}{27} \approx -10.6415$ at $N = 3$, $c_3 = \frac{1}{2}$).
+\end{proposition}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Summary of the four exact rational even-sector degree-4 NC-SOS certificates verified in
+both \code{src/verify\_zero\_float.py} (zero-float \code{Fraction}) and
+\lean{Envelope7.Degree4Certs} (Lean~4.36.0 kernel \code{decide}). ``Sq.'' counts representative
+squares before $S_4$-averaging and orbit multiplicity $\mu_{P_2} = 6$; full certificate data for
+both load-bearing certificates (\code{cert\_B} and \code{cert\_C1}) and SHA-256 digests appear in
+Appendix~\ref{app:certs}.}
+\label{tab:certs}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Cert & $\alpha$ & $(c_{\mathrm{id}}, c_{\mathrm{pl}}, c_{\mathrm{hx}})$ & $(P_0, P_2, P_4)$ & Sq. & Tight & Envelope on $[0,1]^4$ \\
+\midrule
+\code{cert\_32} & $\frac{3}{2}$ & $(42, -54, 24)$ & $(0, 10, 18)$ & $28$ & Yes & $42 - 54 m_C + 24 \bar h_C \ge 0$ \\
+\code{cert\_A} & $\frac{5}{3}$ & $(44, -60, 24)$ & $(0, 10, 18)$ & $28$ & Yes & $\sum_{Q}(\Sh - \frac{5}{3}\Sf) \le \frac{32}{3}$ \\
+\code{cert\_B} & $\frac{27}{16}$ & $(\frac{177}{4}, -\frac{243}{4}, 24)$ & $(0, 10, 18)$ & $28$ & Yes & $\bar S_{\mathrm{h}} \le \frac{91}{8} - \frac{81}{8} m_C$ \\
+\code{cert\_C1} & $\frac{7}{4}$ & $(\frac{316}{7}, -63, 24)$ & $(13, 14, 24)$ & $51$ & No & $\bar S_{\mathrm{h}} \le \frac{242}{21} - \frac{21}{2} m_C$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:deg4-sos}]
+For each certificate in Table~\ref{tab:certs}, we construct explicit positive rational weights
+$\lambda_a \in \Q_{>0}$ and integer vectors $v_a \in \Z^{m_B}$ ($B \in \{P_0, P_2, P_4\}$) such
+that the $S_4$-averaged sum of squared Frobenius norms
+\[
+  \Sigma(T)
+  \ =\ \frac{1}{24}\sum_{\sigma \in S_4}
+       \sum_{B \in \{P_0, P_2, P_4\}} \mu_B
+       \sum_{(\lambda_a, v_a) \in \mathcal{C}_B} \lambda_a \,
+       \ns\!\left(\sum_{i=1}^{m_B} v_{a,i}\, \mathrm{eval}(T \circ \sigma, w_i^{(B)})\right) \ \ge\ 0
+\]
+(with orbit multiplicities $\mu_{P_0} = 1$, $\mu_{P_2} = 6$, $\mu_{P_4} = 1$) expands by
+$\ns(\sum_i c_i A_i) = \sum_{i,j} c_i c_j \tr(A_i^* A_j)$ and the 941 verified trace-equivalence
+witnesses into
+\[
+  \Sigma(T) \ =\ c_{\mathrm{id}}\, d + \frac{c_{\mathrm{pl}}}{12}\sum_{i \ne j}\tr\bigl((T_i T_j)^2\bigr)
+               + \frac{c_{\mathrm{hx}}}{24}\sum_{i,j,k\text{ dist.}}\tr\bigl((T_i T_j T_k)^2\bigr) \ \ge\ 0
+\]
+(with $c_{\mathrm{hx}} = 24$), where all 11 unwanted class coefficients cancel to $0 \in \Q$
+identically. Note that both orientation sums are automatically real because $T_\mu^* = T_\mu$
+pairs $((T_i T_j)^2)^* = (T_j T_i)^2$ and $((T_i T_j T_k)^2)^* = (T_k T_j T_i)^2$. Substituting
+the covariant directional reflections $T_\mu = \mathrm{covReflection}_4(U)_\mu$ ($d = 16N$) and
+dividing by $16N > 0$ yields $c_{\mathrm{id}} + c_{\mathrm{pl}} m_C(U) + 24 \bar h_C(U) \ge 0$,
+establishing~\eqref{eq:cert32}--\eqref{eq:certB} and~\eqref{eq:certC1} after substituting
+$\bar h_C = 1 - \frac{1}{4}\bar S_{\mathrm{h}}$ and $m_C = 1 - \frac{1}{6}\bar S_{\mathrm{f}}$.
+In Lean~4.36.0, this verification runs inside the kernel via \lean{even\_deg4\_cert\_sound\_pairsZ}
+(\lean{Envelope7.Word4Algebra}) and \lean{four\_cell\_deg4\_turan\_3\_2},
+\lean{four\_cell\_deg4\_turan\_5\_3}, \lean{four\_cell\_deg4\_turan\_27\_16},
+\lean{four\_cell\_deg4\_su3\_sharp} (\lean{Envelope7.Degree4Certs}). Moreover, on the $4\times 4$
+Tur\'an $K_{2,2}$ representation $T = (\sigma_x\otimes I, \sigma_y\otimes I, I\otimes \sigma_x,
+I\otimes \sigma_y)$, direct rational evaluation confirms that every individual square in
+\code{cert\_B} vanishes identically.
+
+For part~(b), averaging the linear cell inequality~\eqref{eq:certB} over all $|\Lambda| = L^4$
+unit 4-cells of $\Lambda = (\Z/L)^4$ ($L \ge 7$) gives the global linear bound
+$\bar S_{\mathrm{h}}(\cU) \le \frac{91}{8} - \frac{81}{8} m(\cU)$, while Lemma~\ref{lem:odd-rank-cap}
+gives $\bar S_{\mathrm{h}}(\cU) \le 4(1 + c_N)$ with $c_N = \cos(\pi/N) \in [\frac{1}{2}, 1)$.
+Equating the linear cell bound $\frac{91}{8} - \frac{81}{8} m$ with the odd-rank ceiling
+$4(1 + c_N)$ yields the intersection point $m_0 = \frac{59 - 32 c_N}{81} \in (\frac{1}{3},
+\frac{43}{81}]$.
+Applying the single-variable cubic bound directly to the global means $m = m(\cU)$ and
+$\bar S_{\mathrm{h}} = \bar S_{\mathrm{h}}(\cU)$ (\lean{odd\_rank\_4d\_deg4\_floor}):
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item If $m \le m_0$, monotonicity of $m \mapsto m^3$ and $\bar S_{\mathrm{h}} \le 4(1+c_N)$
+    give $4(1 - m^3) - \bar S_{\mathrm{h}} \ge -4 c_N - 4 m_0^3$.
+  \item If $m > m_0$ (with $m \le 1$), using $\bar S_{\mathrm{h}} \le \frac{91}{8} - \frac{81}{8} m$
+    yields the exact factorization
+    \[
+      \Bigl(4(1 - m^3) - \bigl(\tfrac{91}{8} - \tfrac{81}{8} m\bigr)\Bigr) - (-4 c_N - 4 m_0^3)
+      \ =\ (m - m_0)\Bigl(\tfrac{81}{8} - 4(m^2 + m m_0 + m_0^2)\Bigr) \ \ge\ 0,
+    \]
+    because $m^2 + m m_0 + m_0^2 \le 1 + \frac{43}{81} + (\frac{43}{81})^2 < \frac{81}{32}$.
+\end{itemize}
+Multiplying by $\binom{4}{3} = 4$ and adding $\Pstar(\cU) \ge 0$ proves~\eqref{eq:odd-rank-deg4}.
+To compare with Proposition~\ref{prop:p6-restate}, direct expansion gives the exact identity
+\[
+  6561\, Q_4\bigl(m_{\mathrm{lin}}(c)\bigr) \ =\ -6(1 - c)(512 c - 53) \ <\ 0
+  \qquad \forall\, c \in \bigl(\tfrac{53}{512}, 1\bigr)
+\]
+(\lean{deg4\_27\_16\_strictly\_beats\_paper6\_all\_odd\_rank}). Since $Q_4$ is strictly increasing
+on $(0, 1)$, $m_{\mathrm{lin}}(c) < m_*(4, c)$ for every $c \in (\frac{53}{512}, 1)$, hence for
+every odd $N = 2k+1 \ge 3$ ($c_N \ge \frac{1}{2} > \frac{53}{512}$).
+
+For part~(c), the $\SU(3)$ trace cap $\bar S_{\mathrm{h}}(\cU) \le 6$ follows from unitary
+diagonalization plus the two-square trigonometric identity
+$2(\cos\theta_1 + \cos\theta_2 + \cos(\theta_1+\theta_2)) + 3 =
+(1 + \cos\theta_1 + \cos\theta_2)^2 + (\sin\theta_1 - \sin\theta_2)^2 \ge 0$
+(\lean{su3\_trace\_lower\_bound}). Averaging the linear bound~\eqref{eq:certC1} over all unit
+4-cells gives $\bar S_{\mathrm{h}}(\cU) \le \frac{242}{21} - \frac{21}{2} m(\cU)$, which crosses
+$\bar S_{\mathrm{h}} = 6$ at $m_0 = \frac{232}{441}$. Applying \lean{su3\_4d\_new\_record\_floor}
+to the global means $(m(\cU), \bar S_{\mathrm{h}}(\cU), \Pstar(\cU))$: for $m \le m_0$,
+$4(1-m^3) - \bar S_{\mathrm{h}} \ge -2 - 4 m_0^3$; for $m \in (m_0, 1]$,
+\[
+  \Bigl(4(1 - m^3) - \bigl(\tfrac{242}{21} - \tfrac{21}{2} m\bigr)\Bigr) - (-2 - 4 m_0^3)
+  \ =\ (m - m_0)\Bigl(\tfrac{21}{2} - 4(m^2 + m m_0 + m_0^2)\Bigr) \ \ge\ 0,
+\]
+since $m^2 + m m_0 + m_0^2 \le 1 + \frac{232}{441} + (\frac{232}{441})^2 < \frac{21}{8}$.
+Multiplying by $4$ gives $4(-2 - 4(\frac{232}{441})^3) = -\frac{885{,}923{,}656}{85{,}766{,}121}
+\approx -10.329529 > -\frac{1033}{100}$, and subtracting $-\frac{448}{27}$ yields
+$\frac{537{,}158{,}648}{85{,}766{,}121} \approx +6.263063 > +\frac{6263}{1000}$.
+\end{proof}
+
+\begin{remark}[Cross-Rank Comparison and Even- vs.\ Full-Degree-4 Scope]
+Intersecting the non-tight bound~\eqref{eq:certC1} with the general odd-rank ceiling
+$\bar S_{\mathrm{h}} \le 4(1 + c_N)$ yields $m_{C_1}(c_N) = \frac{316 - 168 c_N}{441}$, which
+satisfies $m_{C_1}(c_N) < m_{\mathrm{lin}}(c_N) = \frac{59 - 32 c_N}{81}$ if and only if
+$c_N < \frac{47}{56} \approx 0.8393$. Thus \code{cert\_C1} strictly improves on \code{cert\_B} for
+both $N = 3$ ($c_3 = \frac{1}{2}$) and $N = 5$ ($c_5 = \frac{1+\sqrt{5}}{4} \approx 0.8090$,
+lifting the $\SU(5)$ floor from $-14.0372$ to $-14.0338$), whereas the Tur\'an-tight certificate
+\code{cert\_B} is sharper for every odd $N \ge 7$ ($c_7 \approx 0.9010 > \frac{47}{56}$). While
+the odd-parity blocks $(P_1, P_3)$ decouple from $(P_0, P_2, P_4)$ in the Gram matrix, the full
+degree-4 feasible cone is the Minkowski sum of the odd and even cones; our four certificates
+certify the even-parity sector $(P_0, P_2, P_4)$ specifically, and we make no claim that
+$\frac{27}{16}$ or \code{cert\_C1} exhausts the full mixed-parity degree-4 cone.
+\end{remark}
+
+\section{Non-Abelian Tetrahedral Separation and the Two-Invariant \texorpdfstring{$\U(N)$}{U(N)} Barrier}
+\label{sec:obstruction}
+
+\subsection{The \texorpdfstring{$\Z_2$}{Z2}-Twisted Tetrahedral \texorpdfstring{$\SU(2)$}{SU(2)} Field on \texorpdfstring{$[0,1]^4$}{the Unit 4-Hypercube}}
+In~\cite[Problem~3]{EnP6}, it was asked whether the universal Tur\'an-tight 4-cell non-abelian
+slope $\alpha_{\max}^{\U(\infty)}$ equals the abelian $\U(1)$ value $\frac{9}{5}$ (realized on
+the boundary of the $\U(1)$ polytope by an edge from the Tur\'an crystal $(4, 8)$ to the
+$(\frac{2}{3}, 2)$ mode). Theorem~\ref{thm:tet-obstruction}(a) refutes this conjecture for every
+rank $N \ge 2$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:tet-obstruction}(a)--(b)]
+Set $A_\mu = \frac{i}{\sqrt{3}}(n_\mu \cdot \vec{\sigma}) = i(\vec{u}_\mu \cdot \vec{\sigma}) \in
+\SU(2)$ for the four unit tetrahedral vectors $\vec{u}_\mu = n_\mu/\sqrt{3}$ with
+$n_\mu \in \{(1,1,1), (1,-1,-1), (-1,1,-1), (-1,-1,1)\}$, and let
+$\varepsilon_\mu(v) = (-1)^{\sum_{\nu < \mu} v_\nu} \in \{\pm 1\}$ be the $\Z_2$ $\pi$-flux gauge
+field on $[0,1]^4$. Then $A_\mu^* = -A_\mu$, $A_\mu^2 = -I_2$, and $\det(A_\mu) = 1$. For every
+pair $\mu \ne \nu$, we have $\vec{u}_\mu \cdot \vec{u}_\nu = -\frac{1}{3}$ and
+$\|\vec{u}_\mu \times \vec{u}_\nu\|^2 = 1 - \frac{1}{9} = \frac{8}{9}$, so the quaternion product
+$A_\mu A_\nu = (-\vec{u}_\mu \cdot \vec{u}_\nu,\, -\vec{u}_\mu \times \vec{u}_\nu)$ has scalar
+part $+\frac{1}{3}$ and squared vector norm $\frac{8}{9}$, giving
+\[
+  \frac{1}{2}\RePart\Tr\bigl((A_\mu A_\nu)^2\bigr) \ =\ 2\left(\frac{1}{3}\right)^{\!2} - 1 \ =\ -\frac{7}{9}.
+\]
+Similarly, for any distinct triple $(\mu, \nu, \rho)$, $\det(n_\mu, n_\nu, n_\rho) = \pm 4$, so
+$A_\mu A_\nu A_\rho$ has scalar part $\pm \frac{4}{3\sqrt{3}}$ ($w^2 = \frac{16}{27}$), giving
+\[
+  \frac{1}{2}\RePart\Tr\bigl((A_\mu A_\nu A_\rho)^2\bigr) \ =\ 2\cdot\frac{16}{27} - 1 \ =\ +\frac{5}{27}.
+\]
+Now dress $A_\mu$ by the $\Z_2$ twist: $U_\mu^{\mathrm{tet}}(v) = \varepsilon_\mu(v) A_\mu \in \SU(2)$.
+Along every 4-link plaquette $(i, j, i, j)$ starting at $v \in V_4$, the twist product is
+$-1$ (all 24 plaquettes carry $\pi$-flux), while the two backward links contribute
+$(-1)^2 = +1$ from $A^* = -A$; hence every plaquette holonomy is $-(A_i A_j)^2$ with normalized
+trace $+\frac{7}{9}$, giving $m_C = \frac{7}{9}$ and $\bar S_{\mathrm{f}} = 6(1 - \frac{7}{9}) = \frac{4}{3}$.
+Along every 6-link skew-hexagon $(i, j, k, i, j, k)$ (which bounds three plaquettes of a 3-cube),
+the $\Z_2$ twist product is $(-1)^3 = -1$, and the three backward links contribute $(-1)^3 = -1$
+from $A^* = -A$; the two minus signs cancel, leaving $+(A_i A_j A_k)^2$ with normalized trace
+$+\frac{5}{27}$, giving $\bar S_{\mathrm{h}} = 4(1 - \frac{5}{27}) = \frac{88}{27}$.
+
+Testing the abelian $\alpha = \frac{9}{5}$ envelope gives
+$\bar S_{\mathrm{h}} - \frac{9}{5}\bar S_{\mathrm{f}} = \frac{88}{27} - \frac{12}{5} =
+\frac{116}{135} > \frac{108}{135} = \frac{4}{5}$. More generally, any Tur\'an-tight linear
+inequality $\bar S_{\mathrm{h}} - \alpha\bar S_{\mathrm{f}} \le 8 - 4\alpha$ satisfied by
+$U^{\mathrm{tet}}$ obeys $\frac{88}{27} - \frac{4}{3}\alpha \le 8 - 4\alpha$, i.e.,
+$\frac{8}{3}\alpha \le \frac{128}{27}$, forcing $\alpha \le \frac{16}{9} < \frac{9}{5}$.
+For every higher rank $N = 2 + k \ge 3$ ($k \ge 1$), note that the naive embedding
+$U^{\mathrm{tet}} \oplus I_{N-2}$ does not violate $\alpha = \frac{9}{5}$ at $N = 3$; instead,
+forming the unitary direct sum $U^{(N)} := U^{\mathrm{tet}} \oplus (U^{\mathrm{Tur}})^{\oplus k}
+\in \U(N)$ with $k$ copies of the $\U(1)$ Tur\'an crystal (which satisfies
+$\bar S_{\mathrm{h}}(U^{\mathrm{Tur}}) - \alpha \bar S_{\mathrm{f}}(U^{\mathrm{Tur}}) = 8 - 4\alpha$
+identically) averages normalized traces linearly with weights $\frac{2}{N}$ and $\frac{N-2}{N}$,
+giving $\bar S_{\mathrm{f}}(U^{(N)}) = \frac{2}{N}\frac{4}{3} + \frac{N-2}{N}\cdot 4$ and
+$\bar S_{\mathrm{h}}(U^{(N)}) = \frac{2}{N}\frac{88}{27} + \frac{N-2}{N}\cdot 8$, and hence the
+exact excess
+\[
+  \bigl(\bar S_{\mathrm{h}}(U^{(N)}) - \alpha\,\bar S_{\mathrm{f}}(U^{(N)})\bigr) - (8 - 4\alpha)
+  \ =\ \frac{16}{3(2 + k)}\Bigl(\alpha - \frac{16}{9}\Bigr) \ >\ 0
+  \qquad \forall\, \alpha > \frac{16}{9}
+\]
+(verified in Lean~4 by \lean{refute\_turan\_tight\_above\_16\_9\_all\_N\_ge\_3}), establishing
+$\alpha_{\max}^{\U(\infty)} \le \alpha_{\max}^{\U(N)} \le \frac{16}{9}$ for every $N \ge 2$.
+
+For part~(b), the center $\Z_3 \subset \SU(3)$ Tur\'an crystal $U_0 = U_2 = I_3$,
+$U_1(v) = \omega^{v_0} I_3$, $U_3(v) = \omega^{v_2} I_3$ ($\omega = e^{2\pi i/3}$, $\det = \omega^3 = 1$)
+has plaquette holonomies $\omega I_3$ in the $(0,1)$ and $(2,3)$ planes (trace $-\frac{1}{2}$)
+and $I_3$ in the other four planes, giving $m_C = \frac{4 - 1}{6} = \frac{1}{2}$
+($\bar S_{\mathrm{f}} = 3$), and every skew-hexagon holonomy equals $\omega^{\pm 1} I_3$, giving
+$\bar S_{\mathrm{h}} = 6$. Using the lifted $\Z_6$ monopole $U^{\Z_6}$ from part~(c) below
+($\bar S_{\mathrm{f}} = \frac{3}{2}$, $\bar S_{\mathrm{h}} = \frac{7}{2}$), the abelian
+maximal-torus field $\diag(U^{\Z_6}, (U^{\Z_6})^*, 1) \in \U(1)^2 \subset \SU(3)$ attains
+$(\bar S_{\mathrm{f}}, \bar S_{\mathrm{h}}) = (\frac{3/2 + 3/2 + 0}{3}, \frac{7/2 + 7/2 + 0}{3})
+= (1, \frac{7}{3})$, yielding the abelian cap $\frac{6 - 7/3}{3 - 1} = \frac{11}{6}$. In contrast,
+$U^{\mathrm{tet}} \oplus 1 \in \SU(3)$ averages $(m_C, \bar S_{\mathrm{f}}, \bar S_{\mathrm{h}})$
+with weights $(\frac{2}{3}, \frac{1}{3})$ against the trivial field:
+$m_C = \frac{23}{27}$, $\bar S_{\mathrm{f}} = \frac{8}{9}$, $\bar S_{\mathrm{h}} = \frac{176}{81}$.
+Any $\SU(3)$ linear bound $\bar S_{\mathrm{h}} - \alpha\bar S_{\mathrm{f}} \le 6 - 3\alpha$
+therefore obeys $\frac{176}{81} - \frac{8}{9}\alpha \le 6 - 3\alpha$, i.e.,
+$\frac{19}{9}\alpha \le \frac{310}{81}$, forcing $\alpha \le \frac{310}{171} < \frac{11}{6}$.
+\end{proof}
+
+\subsection{The Lifted \texorpdfstring{$\Z_6$}{Z6} Monopole and the Two-Invariant \texorpdfstring{$\U(27)$}{U(27)} Obstruction Barrier}
+Why did our degree-4 certificate \code{cert\_C1} reach $-10.329529$ for pure 4D $\SU(3)$ without
+reaching $-10$? Theorem~\ref{thm:tet-obstruction}(c) reveals an explicit rank-independence
+barrier for the two-invariant $(m_C, \bar S_{\mathrm{h}})$ linear-cell proof pipeline.
+
+\begin{proof}[Proof of Theorem~\ref{thm:tet-obstruction}(c)]
+First, the 4D Tur\'an crystal $U^{\mathrm{Tur}}$ on $[0,1]^4$ with $U_0 = U_2 = 1$,
+$U_1(v) = (-1)^{v_0}$, $U_3(v) = (-1)^{v_2}$ in $\Z_2 \subset \U(1)$ has plaquette holonomies $-1$
+in the $(0,1)$ and $(2,3)$ planes and $+1$ in the other four planes, giving $m_C = \frac{1}{3}$.
+Every triple $\{i, j, k\} \subset \{0,1,2,3\}$ contains exactly one of $\{0,1\}$ or $\{2,3\}$, so
+every skew-hexagon holonomy equals $-1$, giving $\bar h_C = -1$ and $\bar S_{\mathrm{h}} = 8$.
+
+Second, for the lifted 3D$\to$4D $\Z_6$ monopole $U^{\Z_6}$ on $[0,1]^4$ in~\eqref{eq:z6-monopole}
+with $\zeta = e^{i\pi/3} = \frac{1}{2} + \frac{\sqrt{3}}{2}i$ ($\zeta^3 = -1$,
+$\RePart\zeta = \frac{1}{2}$), direct finite evaluation over the $16$ vertices of $V_4$ (verified
+in both exact $\Z[\omega]$ arithmetic and Lean~4 \code{decide} in \lean{z6U1\_pair\_sum\_Z},
+\lean{z6U1\_hex\_sum\_Z}) shows that among the 24 plaquettes, $12$ have holonomy $1$ and $12$ have
+holonomy $\zeta^{\pm 1}$ (real part $\frac{1}{2}$), giving $m_C(U^{\Z_6}) = \frac{3}{4}$;
+among the 32 skew-hexagons, $8$ have holonomy $-1$ and $24$ have holonomy $\zeta^{\pm 1}$, giving
+$\bar h_C(U^{\Z_6}) = \frac{1}{8}$ and $\bar S_{\mathrm{h}}(U^{\Z_6}) = \frac{7}{2}$.
+
+By block-diagonal trace linearity of $\mathrm{covReflection}_4$ (\lean{cellPlaqMean4\_directSum},
+\lean{cellHexMean4\_directSum}), the direct sum of $a$ copies of $U^{\mathrm{Tur}}$ and $b$
+copies of $U^{\Z_6}$ in $\U(a + b)$ on $[0,1]^4$ attains
+\[
+  m_C = \frac{\frac{1}{3} a + \frac{3}{4} b}{a + b},
+  \qquad
+  \bar S_{\mathrm{h}} = \frac{8 a + \frac{7}{2} b}{a + b}.
+\]
+Setting $(a, b) = (3, 2)$ in $\U(5)$ gives $(m_C, \bar S_{\mathrm{h}}) = (\frac{1}{2}, \frac{31}{5})$
+with $\frac{31}{5} > 6$. Setting $(a, b) = (15, 12)$ in $\U(27)$ hits $\bar S_{\mathrm{h}} = 6$
+exactly with $m_C = \frac{14}{27}$, yielding
+$4(4(1 - (\frac{14}{27})^3) - 6) = -\frac{201{,}368}{19{,}683} \approx -10.230554 < -10$.
+Let $F : [-1, 1] \times [0, 8] \to \R$ be any jointly concave function obeying
+$F(m_C(U), \bar S_{\mathrm{h}}(U)) \ge 0$ for every $\U(N)$ single-cell field $U$ on $[0,1]^4$
+(in particular, any linear cell inequality or rank-free NC-SOS inequality in $\R[\Z_2^{*4}]$
+supported on $\{1, \text{plaquette}, \text{skew-hexagon}\}$). By Jensen's inequality applied to
+the uniform average over all $|\Lambda|$ cells on $(\Z/L)^4$, $F$ transfers to global torus means
+as $F(m(\cU), \bar S_{\mathrm{h}}(\cU)) \ge 0$. Because $U^{\U(27)}$ attains
+$(m_C, \bar S_{\mathrm{h}}) = (\frac{14}{27}, 6)$ on $[0,1]^4$, we necessarily have
+$F(\frac{14}{27}, 6) \ge 0$, so $(\frac{14}{27}, 6)$ remains feasible in the relaxed region
+$\{F(m, \bar S_{\mathrm{h}}) \ge 0,\ \bar S_{\mathrm{h}} \le 6\}$. Hence minimizing
+$4(4(1 - m^3) - \bar S_{\mathrm{h}})$ over that region (with $\Pstar \ge 0$) is capped above by
+$-\frac{201{,}368}{19{,}683}$.
+\end{proof}
+
+\begin{remark}[Strategic Implication for the Remaining Pure 4D $\SU(3)$ Window]
+Theorem~\ref{thm:tet-obstruction}(c) shows that \code{cert\_C1} ($-10.329529$) lies within $0.099$
+of the $\U(27)$ barrier $-\frac{201{,}368}{19{,}683} \approx -10.230554$. Pushing a pure 4D $\SU(3)$
+lower bound past $-10.230554$ toward $-10$ requires moving outside the two-invariant rank-free
+linear pipeline, for instance by incorporating rank-3 Cayley-Hamilton identities in $M_3(\C)$,
+higher trace classes, or direct couplings to the star penalty $\Pstar$.
+\end{remark}
+
+\section{Universal Constant-Link \texorpdfstring{$\SU(2)$}{SU(2)} Identities and Self-Contained Positivity for All \texorpdfstring{$D \ge 3$}{D >= 3}}
+\label{sec:const-su2}
+
+\subsection{The Orthogonal Perpendicular Staple Component and Exact All-\texorpdfstring{$D$}{D} Identities}
+Let $q_\mu = (w_\mu, v_\mu) \in S^3$ ($\mu = 0, \dots, D-1$) represent a constant-link $\SU(2)$
+field. In~\cite{EnP6}, the staple sum $P_{\mu\nu}^{\mathrm{fwd}} + P_{\mu\nu}^{\mathrm{bwd}}$
+was projected onto the parallel direction $v_\mu$, discarding the orthogonal perpendicular vector
+component $\Xi_{\mu,\perp}$ (a valid lower bound on $\Pstar$ since $\|\Xi_{\mu,\perp}\|^2 \ge 0$,
+with the $r_\mu = 0$ locus handled separately), which left too little positivity to close $D = 3$.
+Retaining the \emph{full} quaternion staple sum yields an exact division-free identity valid across
+every dimension.
+
+\begin{lemma}[Exact Closed-Form Quaternion Staple Sum and Per-Triple Skew-Hexagon Identity]
+\label{lem:staple-exact}
+For any unit quaternions $a = (w_a, v_a)$, $b = (w_b, v_b)$, $g = (w_g, v_g) \in S^3$, with
+$r_b = \|v_b\|^2$ and $c_{ab} = \|v_a \times v_b\|^2$:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+  \item The forward-plus-backward staple sum $S_{ab} := a b a^{-1} b^{-1} + a b^{-1} a^{-1} b$ equals
+    \begin{equation}
+      \label{eq:staple-exact}
+      S_{ab} \ =\ \Bigl(2 - 4 c_{ab},\ \ 4 w_a\bigl(r_b v_a - (v_a \cdot v_b) v_b\bigr)
+                  - 4 (v_a \cdot v_b)(v_a \times v_b)\Bigr).
+    \end{equation}
+  \item The constant-link skew-hexagon action
+    $\Sh(a, b, g) := 4 - \RePart(h_1 + h_2 + h_3 + h_4)$ over the four oriented skew-hexagons
+    $h_1 = a b g \bar a \bar b \bar g$, $h_2 = a g b \bar a \bar g \bar b$,
+    $h_3 = a b \bar g \bar a \bar b g$, $h_4 = a \bar b g \bar a b \bar g$ satisfies
+    \begin{equation}
+      \label{eq:skew-hex-triple}
+      \Sh(a, b, g)
+      \ =\ 8\bigl(w_g^2 c_{ab} + w_a^2 c_{bg} + w_b^2 c_{ga}\bigr)
+           + 8\bigl(\det(v_a, v_b, v_g)\bigr)^2.
+    \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Both~\eqref{eq:staple-exact} and~\eqref{eq:skew-hex-triple} follow by direct polynomial expansion
+using $a^{-1} = \bar a = (w_a, -v_a)$ and $w_a^2 = 1 - \|v_a\|^2$ (and likewise for $b, g$).
+Both identities are formally proved in Lean~4 by \lean{Quat.pbwd\_plus\_pfwd\_exact} and
+\lean{Quat.quat\_skew\_hexagon\_exact}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:const-su2}(a)]
+At $D = 1$, there are no plaquettes or staples, so $E = 0$, $\det M = 0$, and $\Pstar = 0$
+trivially. Assume $D \ge 2$. Since each unit-quaternion plaquette has real part
+$\RePart(q_\mu q_\nu \bar q_\mu \bar q_\nu) = 1 - 2 c_{\mu\nu}$ (\lean{Quat.pfwd\_w\_eq}),
+averaging over all $D(D-1)$ ordered distinct pairs $(\mu, \nu)$ gives
+$m = \frac{1}{D(D-1)}\sum_{\mu \ne \nu}(1 - 2 c_{\mu\nu}) = 1 - \frac{4}{D(D-1)} E$
+(\lean{Quat.mPlaq\_eq}), where $d_\mu = \sum_\nu c_{\mu\nu}$ satisfies $\sum_\mu d_\mu = 2 E$.
+Fix $\mu \in \{0, \dots, D-1\}$ and sum~\eqref{eq:staple-exact} over all $\nu \ne \mu$ (noting
+that the $\nu = \mu$ vector summand vanishes identically). Writing $M = \sum_\nu v_\nu v_\nu^T$
+and $R = \Tr(M) = \sum_\nu r_\nu$, the shifted star quaternion
+$\Xi_\mu^{\mathrm{shift}} = \sum_{\nu \ne \mu} S_{\mu\nu} - 2(D-1)m$ simplifies exactly to
+\[
+  \Xi_\mu^{\mathrm{shift}}
+  \ =\ \Bigl(\tfrac{8}{D} E - 4 d_\mu,\ \ 4 w_\mu u_\mu - 4 p_\mu\Bigr),
+  \qquad u_\mu := R v_\mu - M v_\mu, \quad p_\mu := v_\mu \times (M v_\mu)
+\]
+(proved directly from the raw quaternion staple sum and raw plaquette average in Lean~4 by
+\lean{Quat.XiShift\_eq\_staple\_sum} and \lean{Quat.stapleShift\_eq\_XiShift}).
+Expanding $\|\Xi_\mu^{\mathrm{shift}}\|^2$ gives an exact cancellation:
+\begin{itemize}[leftmargin=2em,itemsep=1pt]
+  \item $u_\mu \cdot p_\mu = (R v_\mu - M v_\mu) \cdot (v_\mu \times M v_\mu) = 0$ identically;
+  \item $\|p_\mu\|^2 = r_\mu \|M v_\mu\|^2 - (v_\mu \cdot M v_\mu)^2$, while
+    $w_\mu^2 \|u_\mu\|^2 = (1 - r_\mu)(R^2 r_\mu - 2 R (v_\mu \cdot M v_\mu) + \|M v_\mu\|^2)$;
+  \item substituting $v_\mu \cdot M v_\mu = r_\mu R - d_\mu$, the terms quadratic in $r_\mu$
+    (namely $R^2 r_\mu^2$ and $2 R r_\mu d_\mu$) and the term $-16 d_\mu^2$ cancel $+16 d_\mu^2$
+    from the scalar square $(\frac{8}{D}E - 4 d_\mu)^2$ identically, leaving
+    \[
+      \frac{1}{2}\|\Xi_\mu^{\mathrm{shift}}\|^2
+      \ =\ 8\bigl(\|M v_\mu\|^2 - R^2 r_\mu + 2 R d_\mu\bigr)
+           + \frac{32}{D^2} E^2 - \frac{32}{D} E d_\mu.
+    \]
+\end{itemize}
+Summing over $\mu = 0, \dots, D-1$ uses $\sum_\mu \|M v_\mu\|^2 = \Tr(M^3)$,
+$\sum_\mu r_\mu = R$, $\sum_\mu d_\mu = 2E$, and Newton's cubic trace identity
+$\Tr(M^3) = R^3 - 3 R E + 3 \det(M)$ (\lean{Quat.newton\_trM3}):
+\[
+  \Pstar \ =\ 8\bigl((R^3 - 3RE + 3\det M) - R^3 + 4RE\bigr) + \frac{32}{D} E^2 - \frac{64}{D} E^2
+         \ =\ 8\left(RE + 3\det(M) - \frac{4}{D} E^2\right),
+\]
+proving~\eqref{eq:star-id} directly on the raw shifted staple sums
+(\lean{Quat.universal\_su2\_star\_identity\_raw} and \lean{Quat.universal\_su2\_star\_identity}).
+
+Next, for $D \ge 3$, sum~\eqref{eq:skew-hex-triple} over all $\binom{D}{3}$ unordered triples
+$\mu < \nu < \rho$. For each unordered pair $\{\mu, \nu\}$, the coefficient of $8 c_{\mu\nu}$ is
+\[
+  \sum_{\rho \notin \{\mu, \nu\}} w_\rho^2
+  \ =\ \sum_{\rho \notin \{\mu, \nu\}} (1 - r_\rho)
+  \ =\ (D - 2) - (R - r_\mu - r_\nu),
+\]
+and summing over $\mu < \nu$ yields $8(D-2)E - 8RE + 8\sum_{\mu<\nu}(r_\mu + r_\nu)c_{\mu\nu}$.
+For the determinant term, the $3\times 3$ Cauchy-Binet identity gives
+$\sum_{\mu<\nu<\rho}\det(v_\mu, v_\nu, v_\rho)^2 = \det(M)$ (\lean{Quat.cauchy\_binet\_detM}),
+establishing~\eqref{eq:hex-all-d} (\lean{Quat.sum\_skew\_hexagon\_all\_D}). Finally, substituting
+$m = 1 - \frac{4}{D(D-1)}E$,~\eqref{eq:star-id}, and~\eqref{eq:hex-all-d} into
+$4\binom{D}{3}(1 - m^3) - \sum_{\mu<\nu<\rho}\Sh + \Pstar$ cancels $8(D-2)E$ identically and
+yields~\eqref{eq:delta-all-d} (\lean{Quat.delta\_D\_su2\_exact}).
+\end{proof}
+
+\subsection{Square-Root-Free Four-Subcase Positivity and Zero Classification in \texorpdfstring{$D = 3$}{D = 3}}
+
+For $D = 3$,~\eqref{eq:delta-all-d} specializes to
+\begin{equation}
+  \label{eq:delta-d3}
+  \frac{\Delta_3}{|\Lambda|}
+  \ =\ 16 R E - 8\sum_{\mu < \nu}(r_\mu + r_\nu) c_{\mu\nu} + 16\det(M)
+       - 16 E^2 + \frac{32}{27} E^3.
+\end{equation}
+Because $r_\mu \in [0, 1]$ and $\sum_{\mu=0}^{D-1} r_\mu = R$, for every $D \ge 3$ we have
+$r_\mu + r_\nu \le \min(2, R)$, so
+$\sum_{\mu<\nu}(r_\mu + r_\nu) c_{\mu\nu} \le \min(2, R)\, E$. Furthermore, since $M \in
+\mathrm{Sym}_3^+(\R)$ has nonnegative eigenvalues $\lambda_1, \lambda_2, \lambda_3 \ge 0$ with
+$R = e_1(\lambda)$, $E = e_2(\lambda)$, $\det(M) = e_3(\lambda)$, we have Maclaurin's inequality
+$3E \le R^2$ and Schur's degree-3 inequality~\cite{HLP1934} (\lean{schur\_degree3\_nonneg}):
+\begin{equation}
+  \label{eq:schur}
+  9\det(M) \ \ge\ 4 R E - R^3.
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:const-su2}(b)]
+Partition the feasible domain $0 \le R \le 3$, $0 \le E \le R^2/3$ into four polynomial regions
+(formally verified over abstract reals satisfying the frame hypotheses in
+\lean{const\_link\_su2\_d3\_positivity} and \lean{const\_link\_su2\_d3\_eq\_zero\_dichotomy}):
+\begin{enumerate}[label=\textbf{Subcase \Alph*:},leftmargin=6.2em,itemsep=3pt]
+  \item ($R \le 2$, $4E \le R^2$.) Using $\sum(r_\mu+r_\nu)c_{\mu\nu} \le RE$ and $\det(M) \ge 0$,
+    $2E \le R^2/2 \le R$, so
+    $\Delta_3 \ge 8E(R - 2E) + \frac{32}{27} E^3 \ge \frac{32}{27} E^3 \ge 0$, strictly positive
+    for all $E > 0$.
+  \item ($R \le 2$, $4E > R^2$.) Since $E > 0$ and $3E \le R^2$, we have $R > 0$; write $E = t R^2$ with $t \in (\frac{1}{4}, \frac{1}{3}]$. Using
+    $\sum \le RE$ and Schur~\eqref{eq:schur},
+    \[
+      \Delta_3 \ \ge\ \frac{8}{27} R^3 \bigl(4 R^3 t^3 - 54 R t^2 + 51 t - 6\bigr).
+    \]
+    Because $(4 R^3 t^3 - 54 R t^2) - (32 t^3 - 108 t^2) = (2 - R)t^2\bigl(54 - 4t(R^2 + 2R + 4)\bigr)
+    \ge 0$ for $R \le 2$ and $t \le \frac{1}{3}$, the bracket is minimized at $R = 2$, where
+    setting $s = 12t - 3 \in (0, 1]$ yields
+    $32 t^3 - 108 t^2 + 51 t - 6 = \frac{5}{27} + \frac{1}{108}(1 - s)(34 + 61 s - 2 s^2) \ge
+    \frac{5}{27} > 0$. Hence $\Delta_3 > 0$ strictly.
+  \item ($R \in (2, 3]$, $4E \le R^2$.) Using $\sum \le 2E$ and $\det(M) \ge 0$,
+    $\Delta_3 \ge \frac{16}{27} E(2E^2 - 27E + 27R - 27)$. Since $E \le R^2/4 \le 9/4$,
+    $2E^2 - 27E$ is decreasing in $E$ and bounded below by its value at $E = R^2/4$; writing
+    $r_C := R - 2 \in (0, 1]$ gives
+    $2(R^2/4)^2 - 27(R^2/4) + 27R - 27 = 2 + \frac{1}{8} r_C(r_C^3 + 8 r_C^2 - 30 r_C + 32) \ge 2 > 0$.
+    Hence $\Delta_3 > 0$ whenever $E > 0$.
+  \item ($R \in (2, 3]$, $4E > R^2$.) Parametrize $R = 3 - a$ and $E = (\frac{1}{3} - \frac{b}{12})R^2$
+    with $(a, b) \in [0, 1]^2$. Using $\sum \le 2E$ and Schur~\eqref{eq:schur} gives
+    $\Delta_3 \ge P_D(a, b) := 16(R - 1)E + \frac{16}{9}(4RE - R^3) - 16 E^2 + \frac{32}{27} E^3$,
+    a bivariate polynomial of bidegree $(6, 3)$. Every unweighted bivariate Bernstein monomial
+    $a^p (1-a)^{6-p} b^q (1-b)^{3-q}$ is nonnegative on $[0, 1]^2$. Expanding $P_D(a, b)$ in these
+    $28$ basis monomials (\lean{d3\_hard\_corner\_bernstein\_lb}) yields \textbf{26 strictly
+    positive} rational coefficients and exactly two vanishing coefficients (at basis indices
+    $(p, q) = (0, 0)$ and $(1, 0)$). Because every omitted term is nonnegative on $[0, 1]^2$,
+    isolating the $(0, 3)$ and $(6, 3)$ terms gives
+    \begin{equation}
+      \label{eq:bernstein-lb}
+      P_D(a, b) \ \ge\ \frac{9}{2}(1 - a)^6 b^3 + \frac{32}{27} a^6 b^3 \ \ge\ 0.
+    \end{equation}
+    If $\Delta_3 = 0$ with $E > 0$, then $P_D(a, b) = 0$, so~\eqref{eq:bernstein-lb} forces both
+    $(1 - a)^6 b^3 = 0$ and $a^6 b^3 = 0$, hence $b = 0$ (as $a$ and $1 - a$ cannot both vanish).
+    At $b = 0$, $P_D(a, 0) = \frac{16}{729} a^2 (3 - a)^2 (2 a^2 - 24 a + 27) = 0$ forces $a = 0$
+    (since $2 a^2 - 24 a + 27 \ge 5$ on $[0, 1]$), yielding $R = 3$, $E = 3$, and $\det(M) = 1$.
+\end{enumerate}
+At $(R, E, \det M) = (3, 3, 1)$, $r_\mu \le 1$ and $\sum r_\mu = 3$ force $r_0 = r_1 = r_2 = 1$
+($w_\mu = 0$), and $3 = E = \sum_{\mu<\nu}(1 - (v_\mu\cdot v_\nu)^2)$ forces $v_\mu \cdot v_\nu = 0$
+for $\mu \ne \nu$: an orthonormal purely imaginary Pauli frame. Conversely, both $E = 0$ and any
+orthonormal purely imaginary Pauli frame give $\Delta_3 = 0$.
+\end{proof}
+
+\subsection{Self-Contained Unified Proof for All \texorpdfstring{$D \ge 4$}{D >= 4}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:const-su2}(c)]
+Let $D \ge 4$ and set $d := D - 4 \ge 0$. Clearly $E = 0$ gives $\Delta_D = 0$; assume $E > 0$
+and apply the same four-subcase partition to~\eqref{eq:delta-all-d} (formally verified over
+abstract reals satisfying the frame hypotheses in \lean{const\_link\_su2\_all\_D\_ge\_4\_strict\_pos},
+\lean{const\_link\_su2\_all\_D\_ge\_4\_positivity}, and
+\lean{const\_link\_su2\_all\_D\_ge\_4\_eq\_zero\_iff}):
+\begin{enumerate}[label=\textbf{Subcase \Alph*:},leftmargin=6.2em,itemsep=3pt]
+  \item ($R \le 2$, $4E \le R^2$.) Since $D \ge 4$, $2(2D - 3) \le D(D - 1)$, so
+    $\frac{32(2D-3)}{D(D-1)} E^2 \le 16 E^2 \le 8RE$, and the cubic term
+    $\frac{128(D-2)}{3 D^2(D-1)^2} E^3 > 0$ gives $\Delta_D > 0$ strictly.
+  \item ($R \le 2$, $4E > R^2$.) Since $E > 0$ and $3E \le R^2$, we have $R > 0$; write $E = t R^2$ with $t \in (\frac{1}{4}, \frac{1}{3}]$.
+    For $D \ge 4$, $\frac{32(2D-3)}{D(D-1)} \le \frac{40}{3}$ and $E^2 = t^2 R^4 \le 2 t^2 R^3$.
+    Dropping the strictly positive cubic term and applying $\sum \le RE$ and Schur~\eqref{eq:schur}
+    yields
+    \[
+      \Delta_D \ >\ \frac{8}{9} R^3(17 t - 2 - 30 t^2)
+      \ =\ \frac{8}{9} R^3\Bigl(\frac{1}{3} + \Bigl(\frac{1}{3} - t\Bigr)(30 t - 7)\Bigr)
+      \ \ge\ \frac{8}{27} R^3 \ >\ 0.
+    \]
+  \item ($R \in (2, D]$, $4E \le R^2$.) Using $\sum \le 2E$ and $\det M \ge 0$,
+    $\Delta_D \ge E \cdot g_C(E)$ where
+    $g_C(E) := 16(R-1) - \kappa_D E + \lambda_D E^2$ with
+    $\kappa_D := \frac{32(2D-3)}{D(D-1)}$ and $\lambda_D := \frac{128(D-2)}{3 D^2(D-1)^2}$.
+    Factoring the difference gives
+    $g_C(E) - g_C(R^2/4) = (R^2/4 - E)\bigl(\kappa_D - \lambda_D(E + R^2/4)\bigr)$.
+    For $E \le R^2/4 \le D^2/4$, we have $E + R^2/4 \le D^2/2$ and
+    \[
+      \kappa_D - \lambda_D\cdot\frac{D^2}{2}
+      \ =\ \frac{32(4 D^2 - 11 D + 9)}{3 D (D-1)^2} \ >\ 0
+    \]
+    (since $4 D^2 - 11 D + 9 = (2D - \frac{11}{4})^2 + \frac{23}{16} > 0$), so $g_C(E) \ge
+    g_C(R^2/4)$ on $[0, R^2/4]$. Parametrizing $R = 2 + x(2 + d)$ with
+    $x \in [0, 1]$ and $u = 1 - x$, the exact Bernstein expansion of $3 D^2 (D-1)^2 g_C(R^2/4)$ in
+    $\{x^p u^{4-p}\}_{p=0}^4$ has all $5$ coefficients equal to polynomials in $d$ with strictly
+    positive integer coefficients and constant terms $(1408, 8960, 14208, 8192, 1792) \ge 1408$
+    (\lean{d\_ge\_4\_subcase\_C\_bernstein}), giving
+    $3 D^2 (D-1)^2 g_C(R^2/4) \ge 1408(u^4 + x^4) > 0$, hence $\Delta_D > 0$.
+  \item ($R \in (2, D]$, $4E > R^2$.) Parametrize $R = 2 + x(2 + d)$ and
+    $E = (\frac{1}{3} - \frac{b}{12}) R^2$ with $(x, b) \in [0, 1]^2$, $u = 1 - x$, $v = 1 - b$.
+    Applying $\sum \le 2E$ and Schur~\eqref{eq:schur}, the exact bivariate Bernstein expansion of
+    $81 D^2 (D-1)^2 P_D(x, b)$ in $\{x^p u^{6-p} b^q v^{3-q}\}$ has all $28$ coefficients equal to
+    polynomials in $d$ with strictly positive integer coefficients and minimum constant term
+    $38{,}016$ at $(p, q) = (0, 3)$ (\lean{d\_ge\_4\_subcase\_D\_bernstein}). In particular,
+    \[
+      81 D^2 (D-1)^2 P_D(x, b) \ \ge\ 38{,}016\, (u^6 + x^6)(v^3 + b^3) \ >\ 0
+    \]
+    for every $d \ge 0$ and $(x, b) \in [0, 1]^2$, proving $\Delta_D > 0$ strictly.
+\end{enumerate}
+Hence $\Delta_D \ge 0$ for all $D \ge 4$, with equality if and only if $E = 0$.
+\end{proof}
+
+\section{Rank-3 Breakdown of 4D Constant-Link Positivity}
+\label{sec:rank3-breakdown}
+
+Having established constant-link $\SU(2)$ positivity in every $D \ge 3$ self-containedly, we now
+show that 4D constant-link positivity fails for $\SU(N)$ at every rank $N \ge 3$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:rank3-breakdown}]
+\textbf{(a) $\SU(3)$ Adjoint Tetrahedral Counterexample.}
+For each regular tetrahedral axis $n_\mu \in \{\pm 1\}^3$ ($\|n_\mu\|^2 = 3$), the matrix
+$U_\mu^{\mathrm{adj}} = \frac{2}{3} n_\mu n_\mu^T - I_3$ is a $180^\circ$ rotation about $n_\mu$
+(with eigenvalues $+1$ of multiplicity $1$ along $n_\mu$ and $-1$ of multiplicity $2$ on
+$n_\mu^\perp$), so $(U_\mu^{\mathrm{adj}})^T = U_\mu^{\mathrm{adj}}$,
+$(U_\mu^{\mathrm{adj}})^2 = I_3$, and $\det(U_\mu^{\mathrm{adj}}) = (+1)(-1)^2 = 1$; thus
+$U_\mu^{\mathrm{adj}} \in \SO(3,\Q) \subset \SU(3)$.
+Because $n_\mu \cdot n_\nu = -1$ for all $\mu \ne \nu$, the angle $\theta$ between distinct
+tetrahedral axes satisfies $\cos\theta = -\frac{1}{3}$; since $U_\mu^{\mathrm{adj}}$ and
+$U_\nu^{\mathrm{adj}}$ are $180^\circ$ rotations, their product $U_\mu^{\mathrm{adj}}
+U_\nu^{\mathrm{adj}} \in \SO(3)$ is a rotation by $2\theta$ with eigenvalues
+$\{1, e^{\pm 2i\theta}\}$, so $(U_\mu^{\mathrm{adj}} U_\nu^{\mathrm{adj}})^2$ has normalized
+trace $\frac{1 + 2\cos 4\theta}{3} = \frac{1 + 2(17/81)}{3} = \frac{115}{243}$. Direct rational
+$3\times 3$ matrix multiplication (verified in Lean~4 \code{decide} by \lean{tetSO3\_plaq},
+\lean{tetSO3\_hex}, \lean{tetSO3\_pstar}) gives:
+\begin{itemize}[leftmargin=2em,itemsep=1pt]
+  \item Every plaquette $(U_\mu^{\mathrm{adj}} U_\nu^{\mathrm{adj}})^2$ ($\mu \ne \nu$) has
+    normalized trace $\frac{1}{3}\Tr = \frac{115}{243}$, so $m = \frac{115}{243}$.
+  \item Every one of the $16$ oriented skew-hexagons across all $4$ triples has normalized trace
+    $-\frac{629}{2187}$, so $\bar S_{\mathrm{h}} = 4\bigl(1 - (-\frac{629}{2187})\bigr) =
+    \frac{11{,}264}{2187}$.
+  \item The shifted staple matrices $\Xi_\mu^{\mathrm{shift}} = \sum_{\nu \ne \mu} 2(U_\mu U_\nu)^2
+    - 6m I_3$ have total star penalty
+    $\Pstar = \frac{1}{6}\sum_{\mu=0}^3 \|\Xi_\mu^{\mathrm{shift}}\|_F^2 = \frac{16{,}384}{6561}$.
+\end{itemize}
+Therefore
+\[
+  \frac{\Delta_4(U^{\mathrm{adj}})}{|\Lambda|}
+  \ =\ 4\left(4\Bigl(1 - \Bigl(\tfrac{115}{243}\Bigr)^{\!3}\Bigr) - \tfrac{11{,}264}{2187}\right)
+       + \tfrac{16{,}384}{6561}
+  \ =\ -\frac{54{,}532{,}096}{14{,}348{,}907} \ \approx\ -3.8004355 \ <\ 0.
+\]
+
+\textbf{(b) Non-Commuting Zero in 4D $\SU(3)$.}
+Let $X, Z \in \SU(3)$ be the standard Weyl-Heisenberg shift and clock matrices with
+$XZ = \omega ZX$ ($\omega = e^{2\pi i/3}$), and set $U = (X, Z, XZ, XZ^2) \in \SU(3)^4$. Then
+$U_0 U_1 = XZ \ne ZX = U_1 U_0$, and every ordered pair $(U_\mu, U_\nu)$ ($\mu \ne \nu$) satisfies
+$U_\mu U_\nu = \omega^{\pm 1} U_\nu U_\mu$. Hence every plaquette commutator is $\omega^{\pm 1} I_3$
+(normalized real trace $\RePart(\omega^{\pm 1}) = -\frac{1}{2}$, so $m = -\frac{1}{2}$), and every forward-plus-backward
+staple pair equals $(\omega + \bar\omega) I_3 = -I_3$, so
+$\Xi_\mu - 6m I_3 = -3 I_3 - (-3 I_3) = 0$ identically (\lean{su3\_wh\_plaquettes\_and\_pstar}),
+giving $\Pstar = 0$. Across the $4$ triples, evaluating all $16$ oriented skew-hexagons in
+$\Z[\omega]$ (verified in exact arithmetic in \code{src/verify\_zero\_float.py}) gives sum of
+normalized real traces $-2$, hence average $-\frac{1}{8}$ and $\bar S_{\mathrm{h}} =
+4(1 - (-\frac{1}{8})) = \frac{9}{2}$, so
+$\Delta_4/|\Lambda| = 4(4(1 - (-\frac{1}{2})^3) - \frac{9}{2}) + 0 = 0$.
+
+\textbf{(c) Universal Breakdown for Every $N \ge 4$.}
+For any integer $N \ge 4$, let $S_N, C_N \in \U(N)$ be the standard cyclic shift and clock
+matrices $(S_N)_{j, k} = \delta_{j+1 \equiv k \pmod N}$, $(C_N)_{j, k} = \omega_N^j \delta_{j, k}$
+with $\omega_N = e^{2\pi i/N}$, satisfying $S_N C_N = \omega_N C_N S_N$. Multiplying $S_N$ and
+$C_N$ by scalar $N$th roots of $\det(S_N)^{-1}, \det(C_N)^{-1} \in \{\pm 1\}$ produces
+$X_N, Z_N \in \SU(N)$ obeying the same relation $X_N Z_N = \omega_N Z_N X_N$ without altering any
+commutator, plaquette, or skew-hexagon. For $U = (X_N, X_N, Z_N, Z_N)$ and
+$\gamma_N := \cos(2\pi/N) \in [0, 1)$:
+\begin{itemize}[leftmargin=2em,itemsep=1pt]
+  \item By \lean{wh\_pair\_commutators}, the two equal-pair plaquettes $(0,1)$ and $(2,3)$ equal
+    $I_N$ (trace $1$), while the four cross-pair plaquettes $(0,2),(0,3),(1,2),(1,3)$ equal
+    $\omega_N I_N$ (normalized real trace $\gamma_N$), giving
+    $m = \frac{2\cdot 1 + 4\gamma_N}{6} = \frac{1 + 2\gamma_N}{3}$.
+  \item For every $\mu \in \{0,1,2,3\}$, the staple sum is
+    $2 I_N + 2(\omega_N + \bar\omega_N) I_N = (2 + 4\gamma_N) I_N = 6 m I_N$, so
+    $\Xi_\mu^{\mathrm{shift}} = 0$ and $\Pstar = 0$ identically.
+  \item Writing $A = X_N$, $B = Z_N$ ($AB = \omega_N BA$, $A B^* = \omega_N^{-1} B^* A$,
+    $A^2 B = \omega_N^2 B A^2$, $A^2 B^* = \omega_N^{-2} B^* A^2$, and $A B^2 = \omega_N^2 B^2 A$),
+    triples $(0,1,2)$ and $(0,1,3)$ have link pattern $(a, b, g) = (A, A, B)$, whereas triples
+    $(0,2,3)$ and $(1,2,3)$ have pattern $(a, b, g) = (A, B, B)$. Evaluating the four oriented
+    skew-hexagon words of Lemma~\ref{lem:staple-exact}(ii) directly gives:
+    \begin{align*}
+      \text{Pattern }(A, A, B):&\quad
+        h_1 = A^2 B (A^*)^2 B^* = \omega_N^2 B A^2 (A^*)^2 B^* = \omega_N^2 I_N,\\
+      &\quad h_2 = A B A A^* B^* A^* = I_N,\qquad
+        h_3 = A^2 B^* (A^*)^2 B = \omega_N^{-2} I_N,\\
+      &\quad h_4 = A A^* B A^* A B^* = I_N;\\
+      \text{Pattern }(A, B, B):&\quad
+        h_1 = h_2 = A B^2 A^* (B^*)^2 = \omega_N^2 B^2 A A^* (B^*)^2 = \omega_N^2 I_N,\\
+      &\quad h_3 = A B B^* A^* B^* B = I_N,\qquad
+        h_4 = A B^* B A^* B B^* = I_N.
+    \end{align*}
+    In both patterns, the multiset of normalized real traces is
+    $\{1, 1, \cos(4\pi/N), \cos(4\pi/N)\}$ (reversing any closed Wilson loop replaces its holonomy
+    $W$ by $W^*$, leaving $\RePart\tr(W) = \RePart\tr(W^*)$ and $\Sh$ invariant, so the
+    orientation set checked in Lean~4 by \lean{wh\_pair\_hexagons}, which evaluates to
+    $\{I_N, \omega_N^2 I_N, \omega_N^2 I_N, I_N\}$, has the exact same real parts). Their average
+    normalized real trace is $\frac{2 + 2\cos(4\pi/N)}{4} = \cos^2(2\pi/N) = \gamma_N^2$, so
+    $\bar S_{\mathrm{h}} = 4(1 - \gamma_N^2)$.
+\end{itemize}
+Hence
+\[
+  \frac{\Delta_4}{|\Lambda|}
+  \ =\ 4\left(4\left(1 - \left(\frac{1 + 2\gamma_N}{3}\right)^{\!3}\right) - 4(1 - \gamma_N^2)\right)
+  \ =\ -\frac{16}{27}(1 - \gamma_N)^2(8\gamma_N + 1) \ <\ 0
+\]
+for every $\gamma_N \in [0, 1)$, i.e., for every integer $N \ge 4$
+(\lean{suN\_wh\_all\_N\_ge\_4\_negative}), specializing to $-\frac{16}{27}$ at $N = 4$
+($\gamma_4 = 0$, \lean{wh4\_comm\_and\_unitary}).
+\end{proof}
+
+\section{Verification Architecture and Formalization Boundary}
+\label{sec:verification}
+
+To ensure full reproducibility and auditability, the archive provides a four-layer verification
+pipeline in the public MIT repository:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \textbf{Zero-Float Exact Rational Python Verifier (\code{src/verify\_zero\_float.py}):}
+    Enforces an AST gate banning all floating-point literals and imports (\code{AST=(0,0,0)}),
+    verifies Theorem~1(a),(c), the exact rational polynomial comparison in $c$ of Theorem~1(b),
+    Theorem~2, and Theorem~4(a),(b) together with Theorem~4(c) at $N = 4$ (plus exact rational
+    verification of the algebraic identity in $\gamma_N$ for Theorem~4(c)) in exact arithmetic over
+    $\Q$, $\Q[i]$, $\Q[\sqrt{3}, i]$, and $\Q[\omega]$, and independently cross-checks the all-$D$
+    identities of Theorem~3 on exact rational $S^3$ configurations for $D \in \{2, 3, 4, 5\}$
+    (while Lean~4 proves the symbolic identities for all $D \ge 3$), backed by
+    \code{pytest -W error} (\code{tests/test\_verify\_zero\_float.py}; $5$ tests pass in $< 1\,$s).
+  \item {\raggedright\textbf{Lean~4.36.0 Formalization (\code{lean/Envelope7/} + \code{lean/Audit.lean})~\cite{Lean4,Mathlib}:}
+    Six modular Lean files plus \code{Audit.lean} pinned to \code{leanprover/lean4:v4.36.0} and
+    Mathlib4 commit \code{fc4f59e577feb1a4956671bc04ac18aaaf8cd842}, compiled with
+    \code{lake build --wfail} (zero \code{sorry}, zero \code{native\_decide}, all $55$ audited
+    declarations strictly within \code{[propext, Classical.choice, Quot.sound]}). All four NC-SOS
+    certificates use integer-cleared (\code{Int}) encodings checked by kernel \code{decide} via
+    \lean{even\_deg4\_cert\_sound\_pairsZ} (\code{Degree4Certs.lean} compiles in $\approx 15\,$s on
+    a dedicated 8-core AMD Ryzen~7 5800X, while the full six-module build completes in under
+    $3\,$min on an unloaded server). ASCII-rendered definitions and signatures appear in
+    Appendix~\ref{app:lean}; complete SHA-256 digests for all seven Lean files and both Python
+    source files, together with full \code{cert\_B} and \code{cert\_C1} certificate data, appear in
+    Appendix~\ref{app:certs}:\par}
+    \begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+      \item \lean{Envelope7.Word4Algebra}: $\Z_2^{*4}$ word algebra, trace-equivalence checker
+        \lean{checkWitness}, generic NC-SOS soundness engine \lean{even\_deg4\_cert\_sound\_pairsZ},
+        and 4-hypercube covariant reflection bridge \lean{covReflection4}.
+      \item \lean{Envelope7.Degree4Certs}: kernel \code{decide} verification of all 941
+        trace-equivalence witnesses and all four rational certificates (\code{cert\_32},
+        \code{cert\_A}, \code{cert\_B}, \code{cert\_C1}), plus matrix-level theorems
+        \lean{four\_cell\_deg4\_envelope\_27\_16}, \lean{four\_cell\_deg4\_envelope\_su3\_sharp},
+        and single-cell specialization \lean{four\_cell\_su3\_new\_record\_floor}.
+      \item {\raggedright\lean{Envelope7.OddRank4DSU3}: trigonometric angle bound
+        \lean{su3\_trace\_lower\_bound}, quadratic comparison
+        \lean{deg4\_27\_16\_strictly\_beats\_paper6\_all\_odd\_rank}, global real-variable bounds
+        \lean{odd\_rank\_4d\_deg4\_floor}, \lean{su3\_4d\_new\_record\_floor}, and rational check
+        \lean{su3\_4d\_rational\_floor\_and\_separation}.\par}
+      \item \lean{Envelope7.TetrahedralObstruction}: matrix-level $[0,1]^4$ holonomy reduction,
+        direct-sum linearity, \lean{tetField\_means}, \lean{refute\_abelian\_nine\_fifths},
+        \lean{refute\_turan\_tight\_above\_16\_9\_all\_N\_ge\_3},
+        \lean{tetSU3Field\_unitary\_and\_means}, \lean{turanU1Field\_means},
+        \lean{z6U1Field\_means}, and \lean{universal\_u5\_and\_u27\_obstruction\_barrier}.
+      \item {\raggedright\lean{Envelope7.ConstLinkSU2AllD}: symbolic all-$D$ quaternion identities
+        directly from raw plaquette and staple sums (\lean{Quat.pfwd\_w\_eq}, \lean{Quat.mPlaq\_eq},
+        \lean{Quat.pbwd\_plus\_pfwd\_exact}, \lean{Quat.XiShift\_eq\_staple\_sum},
+        \lean{Quat.stapleShift\_eq\_XiShift}, \lean{Quat.universal\_su2\_star\_identity\_raw},
+        \lean{Quat.universal\_su2\_star\_identity}, \lean{Quat.quat\_skew\_hexagon\_exact},
+        \lean{Quat.cauchy\_binet\_detM}, \lean{Quat.sum\_skew\_hexagon\_all\_D},
+        \lean{Quat.delta\_D\_su2\_exact}), Schur's inequality (\lean{schur\_degree3\_nonneg}), and
+        abstract-real positivity and zero classification for $D = 3$
+        (\lean{d3\_hard\_corner\_bernstein\_lb}, \lean{const\_link\_su2\_d3\_positivity},
+        \lean{const\_link\_su2\_d3\_eq\_zero\_dichotomy}) and all $D \ge 4$
+        (\lean{d\_ge\_4\_subcase\_C\_bernstein}, \lean{d\_ge\_4\_subcase\_D\_bernstein},
+        \lean{const\_link\_su2\_all\_D\_ge\_4\_positivity},
+        \lean{const\_link\_su2\_all\_D\_ge\_4\_eq\_zero\_iff}).\par}
+      \item \lean{Envelope7.Rank3Breakdown}: matrix-level checks \lean{tetSO3\_plaq},
+        \lean{tetSO3\_hex}, \lean{tetSO3\_pstar}, \lean{su3\_wh\_plaquettes\_and\_pstar},
+        \lean{wh4\_comm\_and\_unitary}, \lean{wh\_pair\_commutators}, \lean{wh\_pair\_hexagons},
+        and defect evaluations \lean{tetrahedral\_so3\_4d\_negative\_defect},
+        \lean{su3\_wh\_noncommuting\_zero}, \lean{suN\_wh\_all\_N\_ge\_4\_negative}.
+    \end{itemize}
+\end{enumerate}
+
+\paragraph{Honest Formalization Boundary.}
+To distinguish strictly what is proved inside the Lean~4.36.0 kernel from what relies on prose
+arguments, Python exact arithmetic, or archived certificate files, we enumerate all six bridges
+between the Lean theorems and the full mathematical statements of Theorems~1--4:
+\begin{enumerate}[label=\textbf{(B\arabic*)},leftmargin=2.8em,itemsep=2pt]
+  \item \textbf{Incidence-Counting Cell Averaging onto the Periodic Torus $\Lambda = (\Z/L)^4$ ($L \ge 7$).}
+    Lean proves the four linear cell inequalities (\code{cert\_32}, \code{cert\_A}, \code{cert\_B},
+    \code{cert\_C1}) directly on arbitrary $\U(N)$ fields on $[0,1]^4$ via \lean{covReflection4},
+    and proves the single-variable cubic lower bounds (\lean{odd\_rank\_4d\_deg4\_floor},
+    \lean{su3\_4d\_new\_record\_floor}) for abstract global reals $(m, \bar S_{\mathrm{h}}, \Pstar)$.
+    Transferring linear cell inequalities on $[0,1]^4$ by uniform averaging over all $|\Lambda| = L^4$
+    cells to global torus means $(m(\cU), \bar S_{\mathrm{h}}(\cU))$ uses incidence counting
+    (Appendix~\ref{app:defs}, item~2) and is stated in prose (noting that $m \mapsto m^3$ is
+    applied only to the global mean $m(\cU)$ after linear averaging, never averaged per cell;
+    \lean{four\_cell\_su3\_new\_record\_floor} is the single-cell specialization).
+  \item \textbf{$\SU(N)$ Spectral Diagonalization and the Odd-Rank Cap.}
+    For $N = 3$, Lean proves \lean{su3\_trace\_lower\_bound} on real angles $(\theta_1, \theta_2)$;
+    passing from a matrix $W \in \SU(3)$ to eigen-angles $(\theta_1, \theta_2, -\theta_1-\theta_2)$
+    uses unitary diagonalization and $\det W = 1$. For general odd $N = 2k+1 \ge 3$, the trace cap
+    $\bar S_{\mathrm{h}} \le 4(1 + \cos(\pi/N))$ is proved in prose (Lemma~\ref{lem:odd-rank-cap}),
+    while Lean proves the quadratic comparison $Q_4(m_{\mathrm{lin}}(c)) < 0$
+    (\lean{deg4\_27\_16\_strictly\_beats\_paper6\_all\_odd\_rank}) and global cubic lower bound
+    (\lean{odd\_rank\_4d\_deg4\_floor}).
+  \item {\raggedright\textbf{Spectral Theorem and Geometric Reconstruction in Theorem~\ref{thm:const-su2}.}
+    Lean proves the exact all-$D$ quaternion identities directly from the raw plaquette average
+    \lean{Quat.mPlaq} and raw shifted staple sum \lean{Quat.stapleShift}
+    (\lean{Quat.pfwd\_w\_eq}, \lean{Quat.mPlaq\_eq}, \lean{Quat.XiShift\_eq\_staple\_sum},
+    \lean{Quat.stapleShift\_eq\_XiShift}, \lean{Quat.universal\_su2\_star\_identity\_raw},
+    \lean{Quat.quat\_skew\_hexagon\_exact}, \lean{Quat.cauchy\_binet\_detM},
+    \lean{Quat.sum\_skew\_hexagon\_all\_D}, \lean{Quat.delta\_D\_su2\_exact}) on
+    $q : \mathrm{Fin}\, D \to Q$, and proves the four-subcase positivity and zero-classification
+    theorems over abstract reals $(R, E, \det M, \sum_{\mu<\nu}(r_\mu+r_\nu)c_{\mu\nu})$ obeying
+    the frame hypotheses ($0 \le R \le D$, $3E \le R^2$, $\det M \ge 0$,
+    $4RE - R^3 \le 9\det M$, $\sum \le \min(2, R)E$). Connecting $q$ to these hypotheses uses the
+    real spectral theorem on $M \in \mathrm{Sym}_3^+(\R)$ (to invoke \lean{schur\_degree3\_nonneg}
+    and \lean{newton\_e2\_le}) and the elementary bound $r_\mu + r_\nu \le \min(2, R)$; the final
+    geometric step from $(R, E, \det M) = (3, 3, 1)$ to an orthonormal purely imaginary Pauli frame
+    is given in prose.\par}
+  \item \textbf{Matrix-to-Defect Invariant Assembly in Theorem~\ref{thm:rank3-breakdown}.}
+    In all three parts~(a)--(c) of Theorem~\ref{thm:rank3-breakdown}, the Lean headline defect
+    lemmas (\lean{tetrahedral\_so3\_4d\_negative\_defect}, \lean{su3\_wh\_noncommuting\_zero},
+    \lean{suN\_wh\_all\_N\_ge\_4\_negative}) evaluate the defect formula on `let`-bound rational or
+    real invariant values $(m, \bar S_{\mathrm{h}}, \Pstar)$. The combinatorial counting step
+    aggregating the kernel-verified per-plaquette, per-hexagon, and staple matrix identities
+    (\lean{tetSO3\_*}, \lean{su3\_wh\_plaquettes\_and\_pstar}, \lean{wh\_pair\_commutators},
+    \lean{wh\_pair\_hexagons}) over the $6$ planes, $16$ skew-hexagons (using orientation-reversal
+    invariance $\RePart\tr(W^*) = \RePart\tr(W)$ to identify \lean{wh\_pair\_hexagons} with
+    Lemma~\ref{lem:staple-exact}(ii)), and $4$ staple sums into those averaged invariants is prose;
+    additionally, in part~(b) the 16-hexagon sum $\bar S_{\mathrm{h}} = \frac{9}{2}$ is verified in
+    exact $\Z[\omega]$ Python arithmetic rather than Lean, and in part~(c) matrix existence is
+    formalized in Lean at $N = 4$ (\lean{wh4\_comm\_and\_unitary}) and constructed in prose for
+    general $N \ge 4$.
+  \item {\raggedright\textbf{Definitional Adequacy.}
+    The correspondence between the mathematical definitions in Appendix~\ref{app:defs} and the Lean
+    definitions (\lean{orientLink4}, \lean{covReflection4}, \lean{cellPlaqMean4},
+    \lean{cellHexMean4}, \lean{cellSfBar4}, \lean{cellShBar4}, \lean{Quat.mPlaq},
+    \lean{Quat.stapleShift}, \lean{Quat.sumSkewHexDistinct}, \lean{Quat.sumRC}, \lean{tetField},
+    \lean{tetPstar}) is established by direct inspection of the ASCII-rendered definitions in
+    Appendix~\ref{app:lean}; in particular, \lean{Quat.mPlaq} and \lean{Quat.stapleShift} implement
+    the raw lattice plaquette average and shifted staple sum directly, with their algebraic
+    reductions proved inside the Lean kernel.\par}
+  \item \textbf{Archived Certificate Data and Toolchain Pinning.}
+    Both load-bearing certificates (\code{cert\_B} with $28$ squares and \code{cert\_C1} with $51$
+    squares) are printed in full in Appendix~\ref{app:certs} together with the deterministic
+    canonicalization rule generating all 941 trace-equivalence witnesses; the auxiliary diagnostic
+    certificates \code{cert\_32} and \code{cert\_A} are archived in \code{src/certs\_exact.py} and
+    \code{lean/Envelope7/Degree4Certs.lean}, whose SHA-256 checksums and exact Lean/Mathlib
+    toolchain versions are pinned in Appendix~\ref{app:certs}.
+\end{enumerate}
+All theorems hold strictly for discrete finite-lattice pure gauge fields and make no assertions
+about continuum Yang-Mills existence or the continuum mass gap.
+
+\section{Open Problems}
+\label{sec:open}
+
+\begin{enumerate}[leftmargin=2em,itemsep=3pt]
+  \item \textbf{Rank-3-Specific Closure of the Remaining Pure 4D $\SU(3)$ Window $[-10.3295, -10]$.}
+    By Theorem~\ref{thm:tet-obstruction}(c), closing $[-10.3295, -10]$ cannot be accomplished
+    within the linear two-invariant $(m_C, \bar S_{\mathrm{h}})$ rank-free pipeline. Can
+    $\det U = 1$ / Cayley-Hamilton identities on $M_3(\C)$, star-penalty couplings, or higher
+    trace classes lift the pure 4D $\SU(3)$ floor past the $\U(27)$ barrier $-10.230554$ to the
+    exact floor $-10$ conjectured in~\cite{EnP4,EnP5} (attained on periodic tori with $3 \mid L$ by
+    the abelian $\Z_3$ Tur\'an crystal of Theorem~\ref{thm:tet-obstruction}(b), where $\Pstar = 0$
+    and $\Delta_4/|\Lambda| = -10$)?
+  \item \textbf{Exact Value of $\alpha_{\max}^{\U(\infty)}$ Inside $[\frac{27}{16}, \frac{16}{9}]$.}
+    Theorems~\ref{thm:deg4-sos}(a) and~\ref{thm:tet-obstruction}(a) bracket the universal
+    Tur\'an-tight non-abelian 4-cell slope rigorously inside
+    $[\frac{27}{16}, \frac{16}{9}] = [1.6875, 1.7778]$. Does $\alpha_{\max}^{\U(\infty)}$ equal
+    $\frac{16}{9}$ (attained by $U^{\mathrm{tet}}$), or do mixed-parity / higher-degree NC-SOS
+    certificates and additional non-abelian obstructions narrow the interval further?
+  \item \textbf{Exact Constant-Link $\SU(3)$ Infimum in $D = 4$.}
+    As non-rigorous floating-point numerical exploration (independent of our zero-float
+    verification suite), a $100$-start BFGS search over $\SU(3)^4$ (parametrized by $32$ real
+    Gell-Mann Lie-algebra coordinates drawn uniformly from $[-\pi, \pi]^{32}$, gradient tolerance
+    $10^{-10}$) reached a minimum across $5$ independent basins matching the exact rational adjoint
+    tetrahedral $\SO(3, \Q)$ defect
+    $-\frac{54{,}532{,}096}{14{,}348{,}907} \approx -3.800435531431$ to $1.02 \times 10^{-14}$,
+    with no lower value observed. Is $U^{\mathrm{adj}}$ the global constant-link $\SU(3)$
+    minimizer in $D = 4$?
+\end{enumerate}
+
+\appendix
+
+\section{Self-Contained Lattice Gauge Theory Definitions and Canonical Trace Classes}
+\label{app:defs}
+
+For completeness, we restate the discrete finite-lattice definitions used throughout the paper
+(originally introduced in~\cite{EnP4,EnP5,EnP6}) and list all $14$ canonical trace classes of
+Section~\ref{sec:deg4-sos}.
+\begin{enumerate}[leftmargin=2em,itemsep=3pt]
+  \item \textbf{Periodic Hypercubic Torus and the Condition $L \ge 7$.}
+    Let $\Lambda = (\Z/L)^D$ with $D \ge 3$ and $L \ge 7$. A pure $\U(N)$ lattice gauge field
+    assigns a unitary matrix $U_\mu(x) \in \U(N)$ to each directed nearest-neighbor link
+    $(x, x + \hat e_\mu)$ ($x \in \Lambda$, $\mu \in \{0, \dots, D-1\}$), with backward link
+    $U_{-\mu}(x + \hat e_\mu) := U_\mu(x)^*$. The length condition $L \ge 7$ ensures that every
+    closed walk of length $\le 6$ (in particular, all 4-link plaquettes, 6-link skew-hexagons,
+    and length-6 walks appearing in the sixth moment of the covariant lattice Laplacian) is
+    contractible on the torus and does not wrap around any periodic cycle.
+  \item \textbf{Plaquettes, Skew-Hexagons, and Cell Means.}
+    For each $x \in \Lambda$ and $\mu \ne \nu$, the forward plaquette holonomy is
+    $P_{\mu\nu}^{\mathrm{fwd}}(x) = U_\mu(x) U_\nu(x+\hat e_\mu) U_\mu(x+\hat e_\nu)^* U_\nu(x)^*$
+    and the backward plaquette in the $(\mu, -\nu)$ plane is
+    $P_{\mu\nu}^{\mathrm{bwd}}(x) = U_\mu(x) U_\nu(x+\hat e_\mu-\hat e_\nu)^*
+    U_\mu(x-\hat e_\nu)^* U_\nu(x-\hat e_\nu)$.
+    The global normalized real plaquette trace is
+    $m(\cU) = \frac{1}{|\Lambda|\binom{D}{2} N}\sum_{x \in \Lambda}\sum_{\mu < \nu}
+    \RePart\Tr(P_{\mu\nu}^{\mathrm{fwd}}(x)) \in [-1, 1]$.
+    Each elementary 3-cube $Q$ spanned by directions $\{i, j, k\}$ carries $6$ boundary plaquettes
+    with action $\Sf(Q) = \sum_{P \in \partial Q}\bigl(1 - \frac{1}{N}\RePart\Tr(P)\bigr) \in [0, 12]$
+    and $4$ oriented 6-link skew-hexagons (closed paths traversing all six edges of a Hamiltonian
+    6-cycle on the cube avoiding one antipodal vertex pair) with total action
+    $\Sh(Q) = \sum_{H \in \mathcal{H}(Q)}\bigl(1 - \frac{1}{N}\RePart\Tr(H)\bigr) \in [0, 8]$.
+    The lattice average of $\Sh(Q)$ over all $|\Lambda|\binom{D}{3}$ elementary 3-cubes is denoted
+    $\bar S_{\mathrm{h}}(\cU)$. By uniform incidence counting on $(\Z/L)^4$ ($L \ge 7$) (each
+    plaquette lies in exactly $4$ unit 4-cells, each cell containing $24$ plaquettes, and each
+    3-cube lies in exactly $2$ unit 4-cells, each cell containing $8$ boundary 3-cubes), the
+    global means $m(\cU)$ and $\bar S_{\mathrm{h}}(\cU)$ equal the uniform averages of
+    $m_C(U|_C)$ and $\bar S_{\mathrm{h}}(U|_C)$ over all $|\Lambda| = L^4$ unit 4-cells
+    $C \subset \Lambda$.
+  \item \textbf{Shifted Staple Sum, Star Penalty $\Pstar$, and Global Defect $\Delta_D$.}
+    For each directed link $(x, \mu)$, the forward-plus-backward staple sum is
+    $\Xi_\mu(x) := \sum_{\nu \ne \mu}\bigl(P_{\mu\nu}^{\mathrm{fwd}}(x) +
+    P_{\mu\nu}^{\mathrm{bwd}}(x)\bigr) \in M_N(\C)$, and its mean-shifted version is
+    $\Xi_\mu^{\mathrm{shift}}(x) := \Xi_\mu(x) - 2(D - 1) m(\cU)\, I_N$.
+    The normalized Yang-Mills star penalty per lattice site is
+    \[
+      \Pstar(\cU) \ :=\ \frac{1}{2 N |\Lambda|}\sum_{x \in \Lambda}\sum_{\mu = 0}^{D-1}
+      \bigl\|\Xi_\mu^{\mathrm{shift}}(x)\bigr\|_F^2 \ \ge\ 0,
+    \]
+    where $\|A\|_F^2 = \Tr(A^* A)$ (for a constant-link $\SU(2)$ quaternion field $q_\mu \in S^3$
+    with $N = 2$ and $\|A\|_F^2 = 2\|q\|_2^2$, this reduces identically to
+    $\Pstar = \frac{1}{2}\sum_{\mu=0}^{D-1}\|\Xi_\mu^{\mathrm{shift}}\|_2^2$; for constant-link
+    $\SU(3)$ with $N = 3$, $\Pstar = \frac{1}{6}\sum_{\mu=0}^3\|\Xi_\mu^{\mathrm{shift}}\|_F^2$).
+    In this paper, eq.~\eqref{eq:defect-def} is adopted directly as the defining discrete
+    functional $\Delta_D(\cU)$ from~\cite{EnP4} (where it is motivated by comparing the closed-walk
+    decomposition of the sixth moment $\frac{1}{N}\Tr(A_{\cU}^6)$ of the covariant adjacency
+    operator on $(\Z/L)^D$, $L \ge 7$, against its uniform-plaquette cubic benchmark).
+  \item \textbf{Covariant Directional Reflections on $[0,1]^4$.}
+    Given a gauge field $U : V_4 \times \{0,1,2,3\} \to \U(N)$ on $V_4 = \{0,1\}^4$, define the
+    oriented link $\mathrm{orientLink}_4(U, v, \mu) := U_\mu(v)$ if $v_\mu = 0$ and
+    $U_\mu(\mathrm{flip}_\mu(v))^*$ if $v_\mu = 1$ (where $\mathrm{flip}_\mu$ toggles bit $\mu$).
+    The covariant directional reflection $T_\mu = \mathrm{covReflection}_4(U)_\mu \in M_{16N}(\C)$
+    acts on $\C^{V_4} \otimes \C^N$ by
+    \[
+      \bigl(\mathrm{covReflection}_4(U)_\mu\bigr)_{(v, a), (w, b)}
+      \ :=\ \begin{cases}
+        \mathrm{orientLink}_4(U, v, \mu)_{a, b}, & w = \mathrm{flip}_\mu(v),\\
+        0, & \text{otherwise.}
+      \end{cases}
+    \]
+    Since $U_\mu(v) \in \U(N)$, each $T_\mu$ satisfies $T_\mu^* = T_\mu$ and $T_\mu^2 = I_{16N}$.
+    By direct vertex-and-orientation counting on $V_4 = \{0,1\}^4$, each of the $24$ unoriented
+    plaquettes of $[0,1]^4$ appears with uniform multiplicity $8$ (4 starting vertices $\times$ 2
+    orientations) among the $12 \cdot 16 = 192$ vertex-pair terms of
+    $\sum_{i \ne j}\Tr\bigl((T_i T_j)^2\bigr)$, and each of the $32$ unoriented skew-hexagons
+    appears with uniform multiplicity $12$ (6 starting vertices $\times$ 2 orientations) among the
+    $24 \cdot 16 = 384$ vertex-triple terms of
+    $\sum_{i,j,k\text{ dist.}}\Tr\bigl((T_i T_j T_k)^2\bigr)$, matching the definitions of
+    $m_C(U)$ and $\bar h_C(U)$ in Section~\ref{sec:intro}.
+\end{enumerate}
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\caption{All $14$ canonical even-parity trace classes $\tau_0, \dots, \tau_{13}$ arising from the
+$13^2 + 14^2 + 24^2 = 941$ products $w_i^{-1} w_j$ across $(P_0, P_2, P_4)$ in $\R[\Z_2^{*4}]$.}
+\label{tab:classes}
+\begin{tabular}{@{}clc|clc@{}}
+\toprule
+Idx & Representative Word & Role & Idx & Representative Word & Role \\
+\midrule
+$\tau_0$ & $()$ & $\dim$ (target) & $\tau_7$ & $(0,1,0,2,0,1,0,2)$ & eliminated ($= 0$) \\
+$\tau_1$ & $(0,1,0,1)$ & plaquette $m_C$ (target) & $\tau_8$ & $(0,1,0,2,1,3,2,3)$ & eliminated ($= 0$) \\
+$\tau_2$ & $(0,1,0,2,1,2)$ & eliminated ($= 0$) & $\tau_9$ & $(0,1,0,2,3,1,2,3)$ & eliminated ($= 0$) \\
+$\tau_3$ & $(0,1,2,0,1,2)$ & skew-hex $\bar h_C$ (target) & $\tau_{10}$ & $(0,1,0,2,3,1,3,2)$ & eliminated ($= 0$) \\
+$\tau_4$ & $(0,1,0,1,0,1,0,1)$ & eliminated ($= 0$) & $\tau_{11}$ & $(0,1,2,0,3,1,2,3)$ & eliminated ($= 0$) \\
+$\tau_5$ & $(0,1,0,1,0,2,0,2)$ & eliminated ($= 0$) & $\tau_{12}$ & $(0,1,2,0,3,2,1,3)$ & eliminated ($= 0$) \\
+$\tau_6$ & $(0,1,0,1,2,3,2,3)$ & eliminated ($= 0$) & $\tau_{13}$ & $(0,1,2,3,0,1,2,3)$ & eliminated ($= 0$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{ASCII-Rendered Lean~4.36.0 Signatures of Headline Theorems}
+\label{app:lean}
+
+To allow direct inspection of the exact quantifiers and hypotheses proved inside the Lean~4.36.0
+kernel, we list the complete type signatures of the headline declarations audited in
+\code{lean/Audit.lean}. For \code{pdflatex} compatibility, Lean's Unicode tokens are rendered in
+ASCII (\code{forall} for $\forall$, \code{/\textbackslash} for $\wedge$, \code{\textbackslash/}
+for $\vee$, \code{<=} for $\le$, \code{/=} for $\ne$, \code{x} for $\times$, \code{sum} for
+$\sum$, \code{Nat}/\code{Rat}/\code{Real}/\code{Complex} for $\mathbb{N}/\Q/\R/\C$). Every
+declaration below audits strictly to \code{[propext, Classical.choice, Quot.sound]}.
+
+{\scriptsize
+\begin{verbatim}
+-- Envelope7/Word4Algebra.lean (oriented links, covariant reflections & 4-cell means)
+def orientLink4 {N : Nat} (U : V4 -> Fin 4 -> Matrix (Fin N) (Fin N) Complex) (v : V4) (mu : Fin 4) :
+    Matrix (Fin N) (Fin N) Complex :=
+  if v mu = false then U v mu else star (U (flipBit4 v mu) mu)
+
+def covReflection4 {N : Nat} (U : V4 -> Fin 4 -> Matrix (Fin N) (Fin N) Complex) (mu : Fin 4) :
+    M (V4 x Fin N) :=
+  Matrix.of fun (v, a) (w, b) =>
+    if w = flipBit4 v mu then orientLink4 U v mu a b else 0
+
+def cellPlaqMean4 {N : Nat} (U : V4 -> Fin 4 -> Matrix (Fin N) (Fin N) Complex) : Real :=
+  pairSum (covReflection4 U) / (12 * dim (V4 x Fin N))
+
+def cellHexMean4 {N : Nat} (U : V4 -> Fin 4 -> Matrix (Fin N) (Fin N) Complex) : Real :=
+  hexSum (covReflection4 U) / (24 * dim (V4 x Fin N))
+
+def cellSfBar4 {N : Nat} (U : V4 -> Fin 4 -> Matrix (Fin N) (Fin N) Complex) : Real :=
+  6 * (1 - cellPlaqMean4 U)
+
+def cellShBar4 {N : Nat} (U : V4 -> Fin 4 -> Matrix (Fin N) (Fin N) Complex) : Real :=
+  4 * (1 - cellHexMean4 U)
+
+-- Key auxiliary definitions in TetrahedralObstruction, ConstLinkSU2AllD & Rank3Breakdown
+def tetField : V4 -> Fin 4 -> Matrix (Fin 2) (Fin 2) Complex :=
+  fun v mu => ((z2TwistZ v mu : Int) : Complex) . tetMat mu
+
+def Quat.mPlaq : Real :=
+  (sum mu : Fin D, sum nu in erase mu, (pfwd (q mu) (q nu)).w) / ((D : Real) * ((D : Real) - 1))
+
+def Quat.stapleShift (mu : Fin D) : Q :=
+  <(sum nu in erase mu, (add (pfwd (q mu) (q nu)) (pbwd (q mu) (q nu))).w)
+      - 2 * ((D : Real) - 1) * mPlaq q,
+   sum nu in erase mu, (add (pfwd (q mu) (q nu)) (pbwd (q mu) (q nu))).x,
+   sum nu in erase mu, (add (pfwd (q mu) (q nu)) (pbwd (q mu) (q nu))).y,
+   sum nu in erase mu, (add (pfwd (q mu) (q nu)) (pbwd (q mu) (q nu))).z>
+
+def Quat.sumSkewHexDistinct : Real :=
+  (1 / 6 : Real) * sum mu, sum nu in univ.erase mu, sum rho in (univ.erase mu).erase nu,
+    skewHexQ (q mu) (q nu) (q rho)
+
+-- equals sum_{mu < nu} (r_mu + r_nu) c_{mu,nu} because cross_sq (q mu) (q mu) = 0
+def Quat.sumRC : Real :=
+  (1 / 2 : Real) * sum mu, sum nu, (rsq (q mu) + rsq (q nu)) * cross_sq (q mu) (q nu)
+
+def tetPstar : Rat :=
+  ((1 : Rat) / 6) * sum mu : Fin 4, sum r : Fin 3, sum c : Fin 3, (tetXiShift mu r c) ^ 2
+
+-- Envelope7/Degree4Certs.lean (Theorem 1(a) and 1(c), matrix-level on [0,1]^4)
+theorem four_cell_deg4_turan_27_16 {N : Nat} (hN : 0 < N)
+    (U : V4 -> Fin 4 -> Matrix (Fin N) (Fin N) Complex)
+    (hU : forall v mu, U v mu * star (U v mu) = 1 /\ star (U v mu) * U v mu = 1) :
+    0 <= (177 / 4 : Real) + (-(243 / 4) : Real) * cellPlaqMean4 U + 24 * cellHexMean4 U
+
+theorem four_cell_deg4_su3_sharp {N : Nat} (hN : 0 < N)
+    (U : V4 -> Fin 4 -> Matrix (Fin N) (Fin N) Complex)
+    (hU : forall v mu, U v mu * star (U v mu) = 1 /\ star (U v mu) * U v mu = 1) :
+    0 <= (316 / 7 : Real) + (-63 : Real) * cellPlaqMean4 U + 24 * cellHexMean4 U
+
+theorem four_cell_su3_new_record_floor {N : Nat} (hN : 0 < N)
+    (U : V4 -> Fin 4 -> Matrix (Fin N) (Fin N) Complex)
+    (hU : forall v mu, U v mu * star (U v mu) = 1 /\ star (U v mu) * U v mu = 1)
+    (hm_lo : -1 <= cellPlaqMean4 U) (hm_hi : cellPlaqMean4 U <= 1)
+    (hcap : cellShBar4 U <= 6) (Pstar : Real) (hP : 0 <= Pstar) :
+    -(885923656 : Real) / 85766121 <=
+      4 * (4 * (1 - cellPlaqMean4 U ^ 3) - cellShBar4 U) + Pstar
+
+-- Envelope7/OddRank4DSU3.lean (Theorem 1(b)-(c), global real-variable bounds)
+theorem su3_trace_lower_bound (theta1 theta2 : Real) :
+    -(3 : Real) / 2 <= Real.cos theta1 + Real.cos theta2 + Real.cos (theta1 + theta2)
+
+theorem deg4_27_16_strictly_beats_paper6_all_odd_rank (c : Real)
+    (hc_lo : (53 : Real) / 512 < c) (hc_hi : c < 1) :
+    let m_lin : Real := (59 - 32 * c) / 81
+    3 * m_lin ^ 2 + 2 * m_lin - (3 - 2 * c) < 0
+
+theorem su3_4d_new_record_floor (m Sh Pstar : Real)
+    (hm_lo : -1 <= m) (hm_hi : m <= 1) (hcap : Sh <= 6)
+    (hcert : Sh <= 242 / 21 - (21 / 2 : Real) * m) (hP : 0 <= Pstar) :
+    -(885923656 : Real) / 85766121 <= 4 * (4 * (1 - m ^ 3) - Sh) + Pstar
+
+-- Envelope7/TetrahedralObstruction.lean (Theorem 2(a)-(c), matrix-level on [0,1]^4)
+theorem refute_abelian_nine_fifths :
+    cellShBar4 tetField - (9 / 5 : Real) * cellSfBar4 tetField = 116 / 135 /\
+    (4 / 5 : Real) < cellShBar4 tetField - (9 / 5 : Real) * cellSfBar4 tetField /\
+    (forall alpha : Real, cellShBar4 tetField - alpha * cellSfBar4 tetField <= 8 - 4 * alpha ->
+      alpha <= 16 / 9) /\ ((16 : Real) / 9 < 9 / 5)
+
+theorem refute_turan_tight_above_16_9_all_N_ge_3 (k : Nat) (hk : 0 < k) :
+    (forall v mu, tetPlusTuranField k v mu * star (tetPlusTuranField k v mu) = 1 /\
+            star (tetPlusTuranField k v mu) * tetPlusTuranField k v mu = 1) /\
+    forall alpha : Real, (16 / 9 : Real) < alpha ->
+      8 - 4 * alpha < cellShBar4 (tetPlusTuranField k) - alpha * cellSfBar4 (tetPlusTuranField k)
+
+theorem universal_u5_and_u27_obstruction_barrier :
+    (forall v mu, u5ObstructionField v mu * star (u5ObstructionField v mu) = 1 /\
+            star (u5ObstructionField v mu) * u5ObstructionField v mu = 1) /\
+    (forall v mu, u27ObstructionField v mu * star (u27ObstructionField v mu) = 1 /\
+            star (u27ObstructionField v mu) * u27ObstructionField v mu = 1) /\
+    cellPlaqMean4 u5ObstructionField = 1 / 2 /\ cellShBar4 u5ObstructionField = 31 / 5 /\
+    cellPlaqMean4 u27ObstructionField = 14 / 27 /\ cellShBar4 u27ObstructionField = 6 /\
+    4 * (4 * (1 - cellPlaqMean4 u27ObstructionField ^ 3) - cellShBar4 u27ObstructionField) =
+      -(201368 : Real) / 19683 /\
+    4 * (4 * (1 - cellPlaqMean4 u27ObstructionField ^ 3) - cellShBar4 u27ObstructionField) <
+      -(1023 : Real) / 100
+
+-- Envelope7/ConstLinkSU2AllD.lean (Theorem 3(a)-(c), raw plaquette/staple & all D >= 3)
+theorem Quat.mPlaq_eq (hD : 2 <= D) (hq : forall mu, norm2 (q mu) = 1) :
+    mPlaq q = 1 - (4 / ((D : Real) * ((D : Real) - 1))) * Eval q
+
+theorem Quat.stapleShift_eq_XiShift (hD : 2 <= D) (hq : forall mu, norm2 (q mu) = 1) (mu : Fin D) :
+    stapleShift q mu = XiShift q mu
+
+theorem Quat.universal_su2_star_identity_raw (hD : 2 <= D) (hq : forall mu, norm2 (q mu) = 1) :
+    (1 / 2 : Real) * sum mu : Fin D, norm2 (stapleShift q mu) =
+      8 * (Rval q * Eval q + 3 * detM q - (4 / (D : Real)) * Eval q ^ 2)
+
+theorem Quat.delta_D_su2_exact (hD : 3 <= D) (hq : forall mu, norm2 (q mu) = 1) :
+    let binom3 : Real := (D : Real) * ((D : Real) - 1) * ((D : Real) - 2) / 6
+    let Pstar : Real := (1 / 2 : Real) * sum mu : Fin D, norm2 (stapleShift q mu)
+    4 * binom3 * (1 - (mPlaq q) ^ 3) - sumSkewHexDistinct q + Pstar =
+      16 * Rval q * Eval q - 8 * sumRC q + 16 * detM q -
+      (32 * (2 * (D : Real) - 3) / ((D : Real) * ((D : Real) - 1))) * Eval q ^ 2 +
+      (128 * ((D : Real) - 2) / (3 * (D : Real) ^ 2 * ((D : Real) - 1) ^ 2)) * Eval q ^ 3
+
+theorem const_link_su2_d3_positivity (R E detM sum_rc : Real)
+    (hR0 : 0 <= R) (hR3 : R <= 3) (hE0 : 0 <= E) (hE_le : 3 * E <= R ^ 2)
+    (hdet0 : 0 <= detM) (hschur : 4 * R * E - R ^ 3 <= 9 * detM)
+    (hrc_R : sum_rc <= R * E) (hrc_2 : sum_rc <= 2 * E) :
+    0 <= 16 * R * E - 8 * sum_rc + 16 * detM - 16 * E ^ 2 + (32 / 27 : Real) * E ^ 3
+
+theorem const_link_su2_d3_eq_zero_dichotomy (R E detM sum_rc : Real)
+    (hR0 : 0 <= R) (hR3 : R <= 3) (hE0 : 0 <= E) (hE_le : 3 * E <= R ^ 2)
+    (hdet0 : 0 <= detM) (hschur : 4 * R * E - R ^ 3 <= 9 * detM)
+    (hrc_R : sum_rc <= R * E) (hrc_2 : sum_rc <= 2 * E)
+    (hzero : 16 * R * E - 8 * sum_rc + 16 * detM - 16 * E ^ 2 + (32 / 27 : Real) * E ^ 3 = 0) :
+    E = 0 \/ (R = 3 /\ E = 3 /\ detM = 1)
+
+theorem const_link_su2_all_D_ge_4_positivity (D : Real) (hD4 : 4 <= D)
+    (R E detM sum_rc : Real)
+    (hR0 : 0 <= R) (hRD : R <= D) (hE0 : 0 <= E) (hE_le : 3 * E <= R ^ 2)
+    (hdet0 : 0 <= detM) (hschur : 4 * R * E - R ^ 3 <= 9 * detM)
+    (hrc_R : sum_rc <= R * E) (hrc_2 : sum_rc <= 2 * E) :
+    0 <= 16 * R * E - 8 * sum_rc + 16 * detM -
+        (32 * (2 * D - 3) / (D * (D - 1))) * E ^ 2 +
+        (128 * (D - 2) / (3 * D ^ 2 * (D - 1) ^ 2)) * E ^ 3
+
+theorem const_link_su2_all_D_ge_4_eq_zero_iff (D : Real) (hD4 : 4 <= D)
+    (R E detM sum_rc : Real)
+    (hR0 : 0 <= R) (hRD : R <= D) (hE0 : 0 <= E) (hE_le : 3 * E <= R ^ 2)
+    (hdet0 : 0 <= detM) (hschur : 4 * R * E - R ^ 3 <= 9 * detM)
+    (hrc_R : sum_rc <= R * E) (hrc_2 : sum_rc <= 2 * E)
+    (hzero : 16 * R * E - 8 * sum_rc + 16 * detM -
+        (32 * (2 * D - 3) / (D * (D - 1))) * E ^ 2 +
+        (128 * (D - 2) / (3 * D ^ 2 * (D - 1) ^ 2)) * E ^ 3 = 0) :
+    E = 0
+
+-- Envelope7/Rank3Breakdown.lean (Theorem 4(a)-(c))
+theorem tetrahedral_so3_4d_negative_defect :
+    let m : Rat := 115 / 243; let Sh : Rat := 4 * (1 - (-629 / 2187))
+    Sh = 11264 / 2187 /\
+    4 * (4 * (1 - m ^ 3) - Sh) + tetPstar = -(54532096 : Rat) / 14348907 /\
+    4 * (4 * (1 - m ^ 3) - Sh) + tetPstar < -(38 : Rat) / 10
+
+theorem su3_wh_noncommuting_zero :
+    let U : Fin 4 -> Matrix (Fin 3) (Fin 3) Complex := ![whX3, whZ3, whX3 * whZ3, whX3 * whZ3 * whZ3]
+    (forall mu, U mu * star (U mu) = 1 /\ star (U mu) * U mu = 1) /\
+    (forall mu, (U mu).det = 1) /\ U 0 * U 1 /= U 1 * U 0 /\
+    (let m : Real := -(1 / 2); let Sh : Real := 9 / 2; let Pstar : Real := 0;
+     4 * (4 * (1 - m ^ 3) - Sh) + Pstar = 0)
+
+theorem suN_wh_all_N_ge_4_negative (N : Nat) (hN : 4 <= N) :
+    let c : Real := Real.cos (2 * Real.pi / (N : Real))
+    let m : Real := (1 + 2 * c) / 3; let Sh : Real := 4 * (1 - c ^ 2)
+    0 <= c /\ c < 1 /\ 4 * (4 * (1 - m ^ 3) - Sh) < 0
+\end{verbatim}
+}
+
+\section{Complete Rational Certificate Data (\texorpdfstring{\code{cert\_B}}{cert\_B} and \texorpdfstring{\code{cert\_C1}}{cert\_C1}) and Archive Checksums}
+\label{app:certs}
+
+To make Theorem~\ref{thm:deg4-sos}(a)--(c) self-contained and verifiable directly from this
+manuscript, we reproduce all $28$ exact rational representative squares $(\lambda_a, v_a)$ of
+\code{cert\_B} ($\alpha = \frac{27}{16}$, $P_0 = 0$, $10$ squares in $P_2$ with orbit
+multiplicity $\mu_{P_2} = 6$, $18$ squares in $P_4$ with $\mu_{P_4} = 1$) and all $51$ exact
+rational representative squares of \code{cert\_C1} ($\alpha = \frac{7}{4}$, $13$ squares in $P_0$,
+$14$ in $P_2$, $24$ in $P_4$), together with the ordered word bases $W_{P_0}$, $W_{P_2}$, and
+$W_{P_4}$. The deterministic canonicalization rule generating all $941$ trace-equivalence witnesses
+for $(w_i, w_j) \in W_B \times W_B$ is: (1) form the concatenated word $w_i^{\mathrm{rev}} \cdot
+w_j$; (2) repeatedly cancel adjacent equal generators ($t_\mu^2 = 1$) and matching first/last
+generators (cyclic trace invariance); (3) over all cyclic shifts, word reversal (using $T_\mu^* =
+T_\mu$), and $S_4$ permutations of $\{0,1,2,3\}$, select the lexicographically minimal word, which
+always lies in $\{\tau_0, \dots, \tau_{13}\}$ (Table~\ref{tab:classes}). The auxiliary diagnostic
+certificates \code{cert\_32} and \code{cert\_A} are archived in \code{src/certs\_exact.py} and
+\code{lean/Envelope7/Degree4Certs.lean} with the exact SHA-256 checksums and toolchain versions
+pinned below.
+
+{\scriptsize
+\begin{verbatim}
+-- Toolchain & Mathlib4 Pinning
+lean-toolchain: leanprover/lean4:v4.36.0
+mathlib4 rev:   fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+
+-- SHA-256 Archive Checksums (all 2 Python sources and all 7 Lean files)
+src/certs_exact.py:
+  e7ee39fef0b30082e8cc362fa5bf827d9bcde5079f17435091ee53ef5612a38c
+src/verify_zero_float.py:
+  57c9e6c15ee37a3b7e61feac0437f81d888532fb2f7e03f3b1f660aef3c75201
+lean/Audit.lean:
+  61ea29f5efcdae982f99e93f36cd19963bb4bb1f5693d09cbb79bd2a6ccc209c
+lean/Envelope7/Word4Algebra.lean:
+  24fcedd5c60cb7c43a2da38ca31ac1c19536456e07ff59c3a4d7712a9222834e
+lean/Envelope7/OddRank4DSU3.lean:
+  60c04ca5045c70a67fecebb060bc5df86fd3cb4a987698f68fc650ef6d016d8
+lean/Envelope7/Degree4Certs.lean:
+  09afb7f0718f5d25ca05c7d693134fd0c0896d79bf3d24c8a0803eab41ffc2c1
+lean/Envelope7/ConstLinkSU2AllD.lean:
+  19de7a1c809fe3cc70d2450a3e2fa77a0610deeff550f1d596268f15da0f4118
+lean/Envelope7/TetrahedralObstruction.lean:
+  df32e8fa602853575705260105e28a39c26e1c5890156c7b25b5d8f031af7693
+lean/Envelope7/Rank3Breakdown.lean:
+  086e0b6d7975c989bbd1702c431c98290190f667bb48f880d6ff02796eb0aa46
+
+-- Ordered Word Bases for cert_B (P0 = 0)
+W_P2 = [(0,1),(1,0),(0,2,1,2),(0,3,1,3),(1,2,0,2),(1,3,0,3),(2,0,1,2),
+        (2,0,2,1),(2,1,0,2),(2,1,2,0),(3,0,1,3),(3,0,3,1),(3,1,0,3),(3,1,3,0)]
+W_P4 = [(0,1,2,3),(0,1,3,2),(0,2,1,3),(0,2,3,1),(0,3,1,2),(0,3,2,1),
+        (1,0,2,3),(1,0,3,2),(1,2,0,3),(1,2,3,0),(1,3,0,2),(1,3,2,0),
+        (2,0,1,3),(2,0,3,1),(2,1,0,3),(2,1,3,0),(2,3,0,1),(2,3,1,0),
+        (3,0,1,2),(3,0,2,1),(3,1,0,2),(3,1,2,0),(3,2,0,1),(3,2,1,0)]
+
+-- cert_B Block P2 (10 representative squares, orbit multiplicity mu_P2 = 6)
+P2[ 1] 1/62259200         [-1738,-1738,2432,2432,2432,2432,-869,-704,-869,-704,
+                           -869,-704,-869,-704]
+P2[ 2] 1/82368921600      [-82730,-82730,0,0,0,0,-41365,84672,-41365,84672,
+                           -41365,84672,-41365,84672]
+P2[ 3] 918551/1083801600  [2,2,0,0,0,0,1,0,1,0,1,0,1,0]
+P2[ 4] 1/6886400          [0,0,538,-538,538,-538,-427,352,-427,352,427,-352,427,-352]
+P2[ 5] 1/61986208000      [0,0,0,0,0,0,-20797,36005,-20797,36005,20797,-36005,20797,-36005]
+P2[ 6] 272571/921728000   [0,0,0,0,0,0,1,0,1,0,-1,0,-1,0]
+P2[ 7] 1/121241600        [9472,-9472,-2469,-2469,2469,2469,224,-2491,-224,2491,
+                           224,-2491,-224,2491]
+P2[ 8] 1/834224531046400  [0,0,6880679,6880679,-6880679,-6880679,-730400,-6150279,
+                           730400,6150279,-730400,-6150279,730400,6150279]
+P2[ 9] 6503421/880726912  [0,0,0,0,0,0,1,-1,-1,1,1,-1,-1,1]
+P2[10] 9/640              [0,0,0,0,0,0,1,0,-1,0,-1,0,1,0]
+
+-- cert_B Block P4 (18 representative squares, orbit multiplicity mu_P4 = 1)
+P4[ 1] 239/19200          [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+P4[ 2] 4321/25600         [1,0,-1,0,-1,1,0,1,-1,1,-1,0,0,-1,1,-1,1,0,1,-1,0,-1,0,1]
+P4[ 3] 4321/76800         [-1,2,-1,2,-1,-1,2,-1,-1,-1,-1,2,2,-1,-1,-1,-1,2,-1,-1,2,-1,2,-1]
+P4[ 4] 1/247142400        [4827,4827,-2165,2352,-2165,2352,-4827,-4827,2165,-2352,
+                           2165,-2352,-6992,-2475,6992,2475,4517,-4517,-6992,-2475,
+                           6992,2475,4517,-4517]
+P4[ 5] 1/506955049420800  [0,0,2051267,-251409,2051267,-251409,0,0,-2051267,251409,
+                           -2051267,251409,2051267,-251409,-2051267,251409,-2302676,2302676,
+                           2051267,-251409,-2051267,251409,-2302676,2302676]
+P4[ 6] 8279797/6564054400 [0,0,0,1,0,1,0,0,0,-1,0,-1,0,1,0,-1,1,-1,0,1,0,-1,1,-1]
+P4[ 7] 1/4510310400       [-23271,-197,29364,17827,17348,-17263,-23271,-197,29364,17827,
+                           17348,-17263,-6093,-17630,-6093,-17630,-85,-85,5529,-29082,
+                           5529,-29082,23553,23553]
+P4[ 8] 1/9251850883276800 [6153801,-1283429,0,3718615,-3334696,7821149,6153801,-1283429,0,
+                           3718615,-3334696,7821149,-6153801,-2435186,-6153801,-2435186,
+                           -4486453,-4486453,-5385963,5769882,-5385963,5769882,-383919,-383919]
+P4[ 9] 8279797/19692163200 [0,2,0,-1,2,-1,0,2,0,-1,2,-1,0,-1,0,-1,-1,-1,2,-1,2,-1,-1,-1]
+P4[10] 1/206131200        [-1807,5368,-1807,5368,-5199,-5199,-1807,5368,-1807,5368,
+                           -5199,-5199,-1807,5368,-1807,5368,-5199,-5199,
+                           1638,1638,1638,1638,1638,1638]
+P4[11] 1/337131494092800  [-451505,0,-451505,0,1635519,1635519,-451505,0,-451505,0,
+                           1635519,1635519,-451505,0,-451505,0,1635519,1635519,
+                           -1184014,-1184014,-1184014,-1184014,-1184014,-1184014]
+P4[12] 8279797/7850491200 [1,0,1,0,0,0,1,0,1,0,0,0,1,0,1,0,0,0,-1,-1,-1,-1,-1,-1]
+P4[13] 7/67788800         [-637,637,1324,-687,-1324,687,-637,637,1324,-687,-1324,687,
+                           -687,50,-687,50,637,637,687,-50,687,-50,-637,-637]
+P4[14] 3044797/67788800   [1,-1,0,-1,0,1,1,-1,0,-1,0,1,-1,2,-1,2,-1,-1,1,-2,1,-2,1,1]
+P4[15] 7/519628800        [3383,-2105,733,-94,733,-2650,-3383,2105,-733,94,-733,2650,
+                           -2650,2011,2650,-2011,-3383,3383,-94,2011,94,-2011,2105,-2105]
+P4[16] 3044797/519628800  [0,4,-3,5,-3,-3,0,-4,3,-5,3,3,-3,1,3,-1,0,0,5,1,-5,-1,-4,4]
+P4[17] 7/25420800         [-25,662,25,-662,25,-25,25,-662,-25,662,-25,25,
+                           -25,662,25,-662,25,-25,-662,662,662,-662,-662,662]
+P4[18] 3044797/25420800   [1,0,-1,0,-1,1,-1,0,1,0,1,-1,1,0,-1,0,-1,1,0,0,0,0,0,0]
+
+-- Ordered Word Basis W_P0 (13 words; W_P2 and W_P4 are listed above)
+W_P0 = [(),(0,1,0,1),(0,2,0,2),(0,3,0,3),(1,0,1,0),(1,2,1,2),(1,3,1,3),
+        (2,0,2,0),(2,1,2,1),(2,3,2,3),(3,0,3,0),(3,1,3,1),(3,2,3,2)]
+
+-- cert_C1 Block P0 (13 representative squares, orbit multiplicity mu_P0 = 1)
+P0[ 1] 11/600000          [0,1,1,1,1,1,1,1,1,1,1,1,1]
+P0[ 2] 1/5000             [1,0,0,0,0,0,0,0,0,0,0,0,0]
+P0[ 3] 11/400000          [0,1,-1,0,1,0,-1,-1,0,1,0,-1,1]
+P0[ 4] 11/1200000         [0,1,1,-2,1,-2,1,1,-2,1,-2,1,1]
+P0[ 5] 1/32101600000      [0,26754,40127,40127,-26754,-40127,-40127,13373,-13373,0,
+                           13373,-13373,0]
+P0[ 6] 1431339/32101600   [0,1,0,0,-1,0,0,-1,1,0,-1,1,0]
+P0[ 7] 1/353143200000     [0,-53500,147143,13381,-53500,147143,13381,-93643,-93643,
+                           -26762,-66881,-66881,133762]
+P0[ 8] 477113/117714400   [0,3,0,2,3,0,2,-3,-3,-4,1,1,-2]
+P0[ 9] 1/24077400000      [0,-13375,-13375,40129,-13375,-13375,40129,-13375,-13375,
+                           40129,-13379,-13379,-13379]
+P0[10] 477113/32103200    [0,1,1,0,1,1,0,1,1,0,-2,-2,-2]
+P0[11] 9/800000           [0,0,1,-1,0,1,-1,-1,-1,2,1,1,-2]
+P0[12] 3/800000           [0,2,1,-3,-2,-1,3,-1,1,0,3,-3,0]
+P0[13] 3/100000           [0,1,-1,0,-1,1,0,1,-1,0,0,0,0]
+
+-- cert_C1 Block P2 (14 representative squares, orbit multiplicity mu_P2 = 6)
+P2[ 1] 1/32181290400000   [-1655682,-1655682,1915553,1915553,1915553,1915553,-826098,
+                           -258636,-826098,-258636,-826098,-258636,-826098,-258636]
+P2[ 2] 1/1825480071798171000000
+                           [-14284464836,-14284464836,0,0,0,0,-7127034648,14294671605,
+                           -7127034648,14294671605,-7127034648,14294671605,
+                           -7127034648,14294671605]
+P2[ 3] 1/178281264190584573500000
+                           [2332247443,2332247443,0,0,0,0,3367404489,0,3367404489,0,
+                           3367404489,0,3367404489,0]
+P2[ 4] 114759358277/673480897800000
+                           [1,1,0,0,0,0,0,0,0,0,0,0,0,0]
+P2[ 5] 1/206880000        [0,0,-2575,2575,-2575,2575,2586,-2576,2586,-2576,-2586,2576,
+                           -2586,2576]
+P2[ 6] 1/329081688600000  [0,0,181793,-181793,181793,-181793,0,75971,0,75971,0,-75971,
+                           0,-75971]
+P2[ 7] 1690079/27268950000
+                           [0,0,0,0,0,0,0,1,0,1,0,-1,0,-1]
+P2[ 8] 1/102249600000     [255624,-255624,-60565,-60565,60565,60565,10338,-60548,
+                           -10338,60548,10338,-60548,-10338,60548]
+P2[ 9] 1/18052200179286400000
+                           [0,0,-464537717,-464537717,464537717,464537717,1059301954,
+                           -464013156,-1059301954,464013156,1059301954,-464013156,
+                           -1059301954,464013156]
+P2[10] 1/3151317725277877943272200000
+                           [0,0,-9883147265710,-9883147265710,9883147265710,
+                           9883147265710,0,9916334410531,0,-9916334410531,0,
+                           9916334410531,0,-9916334410531]
+P2[11] 4889798682324749/41648604524230200000
+                           [0,0,1,1,-1,-1,0,0,0,0,0,0,0,0]
+P2[12] 1/8800000          [0,0,1,-1,-1,1,22,0,-22,0,-22,0,22,0]
+P2[13] 1/434557200000     [0,0,4703,-4703,-4703,4703,0,462,0,-462,0,-462,0,462]
+P2[14] 8373/188120000     [0,0,0,0,0,0,0,1,0,-1,0,-1,0,1]
+
+-- cert_C1 Block P4 (24 representative squares, orbit multiplicity mu_P4 = 1)
+P4[ 1] 319/30000          [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+P4[ 2] 1/100000           [1,-1,-1,1,1,-1,-1,1,1,-1,-1,1,1,-1,-1,1,1,-1,-1,1,1,-1,-1,
+                           1]
+P4[ 3] 1/24209200000      [60523,21,-60523,-21,-60502,60502,21,60523,-60502,60502,
+                           -60523,-21,-21,-60523,60502,-60502,60523,21,60502,-60502,
+                           -21,-60523,21,60523]
+P4[ 4] 21161/1210460000   [0,1,0,-1,1,-1,1,0,1,-1,0,-1,-1,0,-1,1,0,1,-1,1,-1,0,1,0]
+P4[ 5] 1/11616720000      [-24191,48403,-24191,48403,-24212,-24212,48403,-24191,
+                           -24212,-24212,-24191,48403,48403,-24191,-24212,-24212,
+                           -24191,48403,-24212,-24212,48403,-24191,48403,-24191]
+P4[ 6] 63483/4840300000   [1,0,1,0,-1,-1,0,1,-1,-1,1,0,0,1,-1,-1,1,0,-1,-1,0,1,0,1]
+P4[ 7] 1/47630400000      [59538,59538,-29513,29719,-29513,29719,-59538,-59538,29513,
+                           -29719,29513,-29719,-89051,-29819,89051,29819,59232,-59232,
+                           -89051,-29819,89051,29819,59232,-59232]
+P4[ 8] 1/111729153691200000
+                           [0,0,2345753,340259,2345753,340259,0,0,-2345753,-340259,
+                           -2345753,-340259,2345753,340259,-2345753,-340259,-2005494,
+                           2005494,2345753,340259,-2345753,-340259,-2005494,2005494]
+P4[ 9] 3996293/234575300000
+                           [0,0,0,1,0,1,0,0,0,-1,0,-1,0,1,0,-1,1,-1,0,1,0,-1,1,-1]
+P4[10] 1/890095200000     [-295979,-261,370873,223014,222023,-221554,-295979,-261,
+                           370873,223014,222023,-221554,-74894,-222753,-74894,-222753,
+                           -469,-469,73434,-370143,73434,-370143,296709,296709]
+P4[11] 1/19085877897237600000
+                           [5083287,21442513,0,-8179613,19748084,-4790755,5083287,
+                           21442513,0,-8179613,19748084,-4790755,-5083287,-13262900,
+                           -5083287,-13262900,-14957329,-14957329,18053655,-6485184,
+                           18053655,-6485184,-11568471,-11568471]
+P4[12] 3996293/6432753900000
+                           [6,0,0,3,-2,7,6,0,0,3,-2,7,-6,-3,-6,-3,-5,-5,-4,5,-4,5,-1,
+                           -1]
+P4[13] 1/40100400000      [22147,-66611,22147,-66611,66834,66834,22147,-66611,22147,
+                           -66611,66834,66834,22147,-66611,22147,-66611,66834,66834,
+                           -22370,-22370,-22370,-22370,-22370,-22370]
+P4[14] 1/56967390147600000
+                           [-861907,1420619,-861907,1420619,0,0,-861907,1420619,
+                           -861907,1420619,0,0,-861907,1420619,-861907,1420619,0,0,
+                           -558712,-558712,-558712,-558712,-558712,-558712]
+P4[15] 3996293/213092850000
+                           [1,0,1,0,0,0,1,0,1,0,0,0,1,0,1,0,0,0,-1,-1,-1,-1,-1,-1]
+P4[16] 1/129039200000     [-75271,75271,161299,-86168,-161299,86168,-75271,75271,
+                           161299,-86168,-161299,86168,-86028,10897,-86028,10897,
+                           75131,75131,86028,-10897,86028,-10897,-75131,-75131]
+P4[17] 1/837529160515756000000
+                           [-6477080083,6477080083,0,6490501805,0,-6490501805,
+                           -6477080083,6477080083,0,6490501805,0,-6490501805,
+                           6477080083,-12967581888,6477080083,-12967581888,6490501805,
+                           6490501805,-6477080083,12967581888,-6477080083,12967581888,
+                           -6490501805,-6490501805]
+P4[18] 28969069683/649050180500000
+                           [1,-1,0,0,0,0,1,-1,0,0,0,0,-1,1,-1,1,0,0,1,-1,1,-1,0,0]
+P4[19] 1/1008235200000    [-269254,420098,-247313,322735,-247909,21643,269254,-420098,
+                           247313,-322735,247909,-21643,21941,-97363,-21941,97363,
+                           269552,-269552,323033,-96767,-323033,96767,-419800,419800]
+P4[20] 1/1633162997894265600000
+                           [12958587424,0,-3245239603,9724533315,-3237782607,
+                           -16200098529,-12958587424,0,3245239603,-9724533315,
+                           3237782607,16200098529,-16203827027,9724533315,16203827027,
+                           -9724533315,-12962315922,12962315922,9720804817,9717076319,
+                           -9720804817,-9717076319,-3728498,3728498]
+P4[21] 9656356561/2591717484800000
+                           [0,0,3,-3,-1,1,0,0,-3,3,1,-1,3,-3,-3,3,2,-2,-1,1,1,-1,2,-2]
+P4[22] 1/48463200000      [80772,-5444,-80772,5444,-80693,80693,-80772,5444,80772,
+                           -5444,80693,-80693,80772,-5444,-80772,5444,-80693,80693,
+                           5523,-5523,-5523,5523,5523,-5523]
+P4[23] 1/4906364172240600000
+                           [0,809911714,0,-809911714,-562127,562127,0,-809911714,0,
+                           809911714,562127,-562127,0,809911714,0,-809911714,-562127,
+                           562127,-810473841,810473841,810473841,-810473841,
+                           -810473841,810473841]
+P4[24] 9656356561/323964685600000
+                           [0,0,0,0,1,-1,0,0,0,0,-1,1,0,0,0,0,1,-1,1,-1,-1,1,1,-1]
+\end{verbatim}
+}
+
+\begin{thebibliography}{15}
+
+\bibitem{EnP4}
+L.~Eriksson,
+\emph{Universal non-abelian four-dimensional spectral-envelope gap, exact $-448/27$ $\Z_2$
+Yang-Mills crystal, 3D $-9/2$ rigidity, and even-dimensional Tur\'an crystals},
+AIRR.SCIENCE Archive, \texttt{ARR-2026-3WW6NMXAKE8H5RH4} (December 2026).
+
+\bibitem{EnP5}
+L.~Eriksson,
+\emph{Asymptotically exact all-dimension non-abelian envelope rigidity, odd-rank $\SU(2k+1)$
+separation, unconditional 4D $\Z_2$ exactness, and Cauchy-Binet positivity of traceless $\SU(2)$
+gauge fields},
+AIRR.SCIENCE Archive, \texttt{ARR-2026-0QX7AHEHNQ9M3TDG} (December 2026).
+
+\bibitem{EnP6}
+L.~Eriksson,
+\emph{Exact All-Dimension Non-Abelian Envelope Rigidity via Non-Commutative Sum-of-Squares,
+Self-Contained Odd-Rank $\SU(2k+1)$ Floors, and General Constant-Link $\SU(2)$ Positivity},
+AIRR.SCIENCE Archive, \texttt{ARR-2026-4PWK6H0XFB9BGSPA} (December 2026).
+
+\bibitem{Wilson1974}
+K.~G.~Wilson,
+\emph{Confinement of quarks},
+Phys.\ Rev.\ D \textbf{10} (1974), 2445--2459.
+
+\bibitem{HM2004}
+J.~W.~Helton and S.~A.~McCullough,
+\emph{A Positivstellensatz for non-commutative polynomials},
+Trans.\ Amer.\ Math.\ Soc.\ \textbf{356} (2004), no.~9, 3721--3737.
+
+\bibitem{NPA2008}
+M.~Navascu\'es, S.~Pironio, and A.~Ac\'{\i}n,
+\emph{A convergent hierarchy of semidefinite programs characterizing the set of quantum correlations},
+New J.\ Phys.\ \textbf{10} (2008), 073013.
+
+\bibitem{BKP2016}
+S.~Burgdorf, I.~Klep, and J.~Povh,
+\emph{Optimization of Polynomials in Non-Commuting Variables},
+SpringerBriefs in Mathematics, Springer (2016).
+
+\bibitem{KMV2022}
+I.~Klep, V.~Magron, and J.~Vol\v{c}i\v{c},
+\emph{Optimization over trace polynomials},
+Ann.\ Henri Poincar\'e \textbf{23} (2022), 67--100.
+
+\bibitem{AK2017}
+P.~D.~Anderson and M.~Kruczenski,
+\emph{Loop equations and bootstrap methods in the lattice},
+Nucl.\ Phys.\ B \textbf{921} (2017), 702--726.
+
+\bibitem{KZ2023}
+V.~Kazakov and Z.~Zheng,
+\emph{Bootstrap for lattice Yang-Mills theory},
+Phys.\ Rev.\ D \textbf{107} (2023), L051501.
+
+\bibitem{HLP1934}
+G.~H.~Hardy, J.~E.~Littlewood, and G.~P\'olya,
+\emph{Inequalities},
+Cambridge University Press (1934).
+
+\bibitem{Lean4}
+L.~de~Moura and S.~Ullrich,
+\emph{The Lean~4 theorem prover and programming language},
+in: Automated Deduction (CADE~28), Lecture Notes in Comput.\ Sci.\ \textbf{12699}, Springer (2021),
+625--635.
+
+\bibitem{Mathlib}
+The mathlib Community,
+\emph{The Lean mathematical library},
+in: Proc.\ 9th ACM SIGPLAN Int.\ Conf.\ on Certified Programs and Proofs (CPP 2020), 367--381.
+
+\end{thebibliography}
+
+\end{document}
