@@ -31,6 +31,7 @@ Every main theorem across all six modules MUST depend ONLY on standard Lean 4 ax
 #print axioms Envelope7.turanU1Field_means
 #print axioms Envelope7.z6U1Field_means
 #print axioms Envelope7.universal_u5_and_u27_obstruction_barrier
+#print axioms Envelope7.universal_u128_tetrahedral_barrier
 #print axioms Envelope7.refute_turan_tight_above_16_9_all_N_ge_3
 
 -- Theorem 3: Universal constant-link SU(2) star + skew-hexagon identities (all D >= 3) & D = 3 + all D >= 4 positivity

@@ -535,10 +535,21 @@ def verify_theorem_2() -> dict[str, str]:
     assert F_u27 == Fraction(-201368, 19683)
     assert F_u27 < Fraction(-1023, 100)
 
+    # Sharper U(128) tetrahedral two-invariant barrier: 27 copies of U^tet (rank 54) + 74 copies of U^Tur (rank 74)
+    m_u128 = Fraction(54 * m_tet + 74 * Fraction(1, 3), 128)
+    Sh_u128 = Fraction(54 * Sh_tet + 74 * Fraction(8), 128)
+    assert m_u128 == Fraction(25, 48) and Sh_u128 == 6
+    F_u128 = 4 * (4 * (1 - m_u128**3) - Sh_u128)
+    assert F_u128 == Fraction(-70921, 6912)
+    assert F_u128 < F_u27
+    # U^tet saturates the degree-3 parabola of Proposition 2.2: 8 - 2*(1+m)*(3m-1) == 88/27 at m = 7/9
+    assert Sh_tet == 8 - 2 * (1 + m_tet) * (3 * m_tet - 1)
+
     return {
         "su2_twisted_tet": f"m={m_tet}, Sh={Sh_tet}, alpha_na={alpha_na} < 9/5",
         "su3_embed": f"m={m_su3}, Sh={Sh_su3}, alpha_su3={alpha_su3} < 11/6",
         "u27_barrier": f"m={m_u27}, Sh={Sh_u27}, 4F={F_u27}",
+        "u128_tet_barrier": f"m={m_u128}, Sh={Sh_u128}, 4F={F_u128}",
     }
 
 

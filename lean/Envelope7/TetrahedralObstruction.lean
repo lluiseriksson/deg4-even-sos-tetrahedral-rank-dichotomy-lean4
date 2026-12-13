@@ -1179,6 +1179,88 @@ theorem refute_turan_tight_above_16_9_all_N_ge_3 (k : ℕ) (hk : 0 < k) :
     positivity
   linarith
 
+/-- Binary-doubled direct sum of `27` copies of `tetField` (`rank = 54`) plus `74` copies of
+    `turanU1Field` (`rank = 74`), forming the exact `U(128)` tetrahedral two-invariant barrier
+    at `(m_C, Sh_bar) = (25/48, 6)` with defect `-70921 / 6912 ≈ -10.260561 < -10.26`
+    (strictly sharpening the abelian `U(27)` barrier `-201368 / 19683 ≈ -10.230554`). -/
+def tetField2 : V4 → Fin 4 → Matrix (Fin (2 + 2)) (Fin (2 + 2)) ℂ := directSumField tetField tetField
+def tetField4 : V4 → Fin 4 → Matrix (Fin ((2 + 2) + (2 + 2))) (Fin ((2 + 2) + (2 + 2))) ℂ :=
+  directSumField tetField2 tetField2
+def tetField8 := directSumField tetField4 tetField4
+def tetField16 := directSumField tetField8 tetField8
+def tetField24 := directSumField tetField16 tetField8
+def tetField26 := directSumField tetField24 tetField2
+def tetField27 := directSumField tetField26 tetField
+
+def u128ObstructionField := directSumField tetField27 (repeatU1 74 turanU1Field)
+
+theorem universal_u128_tetrahedral_barrier :
+    (∀ v μ, u128ObstructionField v μ * star (u128ObstructionField v μ) = 1 ∧
+            star (u128ObstructionField v μ) * u128ObstructionField v μ = 1) ∧
+    cellPlaqMean4 u128ObstructionField = 25 / 48 ∧
+    cellShBar4 u128ObstructionField = 6 ∧
+    4 * (4 * (1 - cellPlaqMean4 u128ObstructionField ^ 3) - cellShBar4 u128ObstructionField) =
+      -(70921 : ℝ) / 6912 ∧
+    4 * (4 * (1 - cellPlaqMean4 u128ObstructionField ^ 3) - cellShBar4 u128ObstructionField) <
+      -(1026 : ℝ) / 100 ∧
+    cellShBar4 tetField = 8 - 2 * (1 + cellPlaqMean4 tetField) * (3 * cellPlaqMean4 tetField - 1) := by
+  have hu1 : ∀ v μ, tetField v μ * star (tetField v μ) = 1 ∧ star (tetField v μ) * tetField v μ = 1 :=
+    fun v μ => ⟨(tetField_in_SU2 v μ).1, (tetField_in_SU2 v μ).2.1⟩
+  have hu2 := directSumField_unitary _ _ hu1 hu1
+  have hu4 := directSumField_unitary _ _ hu2 hu2
+  have hu8 := directSumField_unitary _ _ hu4 hu4
+  have hu16 := directSumField_unitary _ _ hu8 hu8
+  have hu24 := directSumField_unitary _ _ hu16 hu8
+  have hu26 := directSumField_unitary _ _ hu24 hu2
+  have hu27 := directSumField_unitary _ _ hu26 hu1
+  have hu128 := directSumField_unitary _ _ hu27 (repeatU1_unitary 74 turanU1Field turanU1Field_unitary)
+  have ⟨hm_tet, _, hh_tet, hsh_tet⟩ := tetField_means
+  have ⟨hm_tur, _, hh_tur, _⟩ := turanU1Field_means
+  have hm2 : cellPlaqMean4 tetField2 = 7 / 9 := by
+    unfold tetField2; rw [cellPlaqMean4_directSum (by norm_num) (by norm_num), hm_tet]; norm_num
+  have hm4 : cellPlaqMean4 tetField4 = 7 / 9 := by
+    unfold tetField4; rw [cellPlaqMean4_directSum (by norm_num) (by norm_num), hm2]; norm_num
+  have hm8 : cellPlaqMean4 tetField8 = 7 / 9 := by
+    unfold tetField8; rw [cellPlaqMean4_directSum (by norm_num) (by norm_num), hm4]; norm_num
+  have hm16 : cellPlaqMean4 tetField16 = 7 / 9 := by
+    unfold tetField16; rw [cellPlaqMean4_directSum (by norm_num) (by norm_num), hm8]; norm_num
+  have hm24 : cellPlaqMean4 tetField24 = 7 / 9 := by
+    unfold tetField24; rw [cellPlaqMean4_directSum (by norm_num) (by norm_num), hm16, hm8]; norm_num
+  have hm26 : cellPlaqMean4 tetField26 = 7 / 9 := by
+    unfold tetField26; rw [cellPlaqMean4_directSum (by norm_num) (by norm_num), hm24, hm2]; norm_num
+  have hm27 : cellPlaqMean4 tetField27 = 7 / 9 := by
+    unfold tetField27; rw [cellPlaqMean4_directSum (by norm_num) (by norm_num), hm26, hm_tet]; norm_num
+  have hh2 : cellHexMean4 tetField2 = 5 / 27 := by
+    unfold tetField2; rw [cellHexMean4_directSum (by norm_num) (by norm_num), hh_tet]; norm_num
+  have hh4 : cellHexMean4 tetField4 = 5 / 27 := by
+    unfold tetField4; rw [cellHexMean4_directSum (by norm_num) (by norm_num), hh2]; norm_num
+  have hh8 : cellHexMean4 tetField8 = 5 / 27 := by
+    unfold tetField8; rw [cellHexMean4_directSum (by norm_num) (by norm_num), hh4]; norm_num
+  have hh16 : cellHexMean4 tetField16 = 5 / 27 := by
+    unfold tetField16; rw [cellHexMean4_directSum (by norm_num) (by norm_num), hh8]; norm_num
+  have hh24 : cellHexMean4 tetField24 = 5 / 27 := by
+    unfold tetField24; rw [cellHexMean4_directSum (by norm_num) (by norm_num), hh16, hh8]; norm_num
+  have hh26 : cellHexMean4 tetField26 = 5 / 27 := by
+    unfold tetField26; rw [cellHexMean4_directSum (by norm_num) (by norm_num), hh24, hh2]; norm_num
+  have hh27 : cellHexMean4 tetField27 = 5 / 27 := by
+    unfold tetField27; rw [cellHexMean4_directSum (by norm_num) (by norm_num), hh26, hh_tet]; norm_num
+  have hm128 : cellPlaqMean4 u128ObstructionField = 25 / 48 := by
+    unfold u128ObstructionField
+    rw [cellPlaqMean4_directSum (by norm_num) (by norm_num),
+        cellPlaqMean4_repeatU1 74 (by norm_num), hm27, hm_tur]
+    norm_num
+  have hh128 : cellHexMean4 u128ObstructionField = -(1 / 2 : ℝ) := by
+    unfold u128ObstructionField
+    rw [cellHexMean4_directSum (by norm_num) (by norm_num),
+        cellHexMean4_repeatU1 74 (by norm_num), hh27, hh_tur]
+    norm_num
+  have hsh128 : cellShBar4 u128ObstructionField = 6 := by
+    unfold cellShBar4; rw [hh128]; norm_num
+  refine ⟨hu128, hm128, hsh128, ?_, ?_, ?_⟩
+  · rw [hm128, hsh128]; norm_num
+  · rw [hm128, hsh128]; norm_num
+  · rw [hm_tet, hsh_tet]; norm_num
+
 end UniversalObstruction
 
 end Envelope7

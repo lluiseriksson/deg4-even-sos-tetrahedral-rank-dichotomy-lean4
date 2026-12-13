@@ -13,11 +13,11 @@ Complete manuscript, AST-gated zero-float exact rational verification suite, and
     - Purely even-parity blocks `P2` (14 words) and `P4` (24 words) with `P0 = 0` yield the load-bearing 28-square Turan-tight certificate `cert_B` (`alpha = 27/16`, `Sh_bar(C) <= 91/8 - (81/8)*m_C`, equivalently `sum_{Q in d[0,1]^4} (Sh(Q) - (27/16)*Sf(Q)) <= 10`, with diagnostic certificates `cert_32` and `cert_A` also archived), strictly beating Paper #6 for **every** odd rank `SU(2k+1)` (`k >= 1`).
     - Activating `P0` (13 words) yields the strictly positive-definite 51-square non-tight certificate `cert_C1` (`Sh_bar(C) <= 242/21 - (21/2)*m_C`), proving unconditionally for all pure 4D `SU(3)` fields on `(Z/L)^4` (`L >= 7`):
       $$\frac{\Delta_4(\mathcal{U})}{|\Lambda|} \ge -\frac{885{,}923{,}656}{85{,}766{,}121} \approx -10.329529 > -10.33$$
-      (within `0.099` of the two-invariant rank-free barrier below, widening the pure 4D `SU(3)` separation above `-448/27` to `+537158648/85766121 > +6.263`).
+      (within `0.069` of the `U(128)` tetrahedral two-invariant rank-free barrier below, widening the pure 4D `SU(3)` separation above `-448/27` to `+537158648/85766121 > +6.263`).
 
-2. **Theorem 2: Tetrahedral Separation on `[0,1]^4` & Two-Invariant Rank-Free `U(N)` Barrier (`-201368/19683 < -10`):**
-   - The `Z_2`-twisted tetrahedral `SU(2)` field on `[0,1]^4` attains `(m, Sf_bar, Sh_bar) = (7/9, 4/3, 88/27)`, and its unitary direct sums `U^tet (+) (U^Tur)^{(+) (N-2)} in U(N)` refute `alpha_max^{U(inf)} = 9/5` (Problem 3 of Paper #6), proving `alpha_max^{U(inf)} <= alpha_max^{U(N)} <= 16/9 < 9/5` for every `N >= 2` (and `<= 310/171 < 11/6` for `SU(3)` via `U^tet (+) 1`).
-   - Combining a lifted `Z_6` monopole (`m = 3/4, Sh_bar = 7/2`) with the 4D Turan crystal (`m = 1/3, Sh_bar = 8`) on `[0,1]^4` produces a `U(27)` single-cell field at `(m = 14/27, Sh_bar = 6)` with defect `-201368/19683 ≈ -10.230554 < -10`, establishing a ceiling for the linear two-invariant `(m_C, Sh_bar)` rank-free proof pipeline.
+2. **Theorem 2: Tetrahedral Separation on `[0,1]^4` & Two-Invariant Rank-Free `U(128)` Barrier (`-70921/6912 < -10.26`):**
+   - The `Z_2`-twisted tetrahedral `SU(2)` field on `[0,1]^4` attains `(m, Sf_bar, Sh_bar) = (7/9, 4/3, 88/27)` (saturating the degree-3 parabola of Paper #6 identically), and its unitary direct sums `U^tet (+) (U^Tur)^{(+) (N-2)} in U(N)` answer Problem 3 of Paper #6 in the negative, proving `alpha_max^{U(inf)} <= alpha_max^{U(N)} <= 16/9 < 9/5` for every `N >= 2` (and witness cap `<= 310/171 < 11/6` for `SU(3)` via `U^tet (+) 1`).
+   - Mixing `(U^tet)^{(+) 27} (+) (U^Tur)^{(+) 74} in U(128)` on `[0,1]^4` hits `(m = 25/48, Sh_bar = 6)` with defect `-70921/6912 ≈ -10.260561 < -10.26` (strictly sharpening the abelian `U(27)` Turan + `Z_6`-monopole witness `-201368/19683 ≈ -10.230554`), establishing a barrier for any two-invariant `(m_C, Sh_bar)` rank-free concave cell proof pipeline.
 
 3. **Theorem 3: Universal Constant-Link `SU(2)` Identities & Self-Contained Positivity for All `D >= 3`:**
    - Singularity-free identities `Pstar = 8*(R*E + 3*det(M) - (4/D)*E^2)` and `sum Sh = 8*(D-2)*E - 8*R*E + 8*sum_{mu<nu}(r_mu + r_nu)*c_{mu,nu} + 8*det(M)` proved symbolically in Lean 4 directly from raw quaternion plaquette averages (`Quat.mPlaq`) and raw shifted staple sums (`Quat.stapleShift`) for all `D >= 3`.
@@ -40,7 +40,7 @@ pytest -W error -v tests/
 ```bash
 cd lean && ./run_lean_checks.sh
 ```
-All 55 audited declarations in `lean/Audit.lean` depend strictly on standard Lean axioms `[propext, Classical.choice, Quot.sound]`. See Section 6 of `paper/main.tex` for the explicit formalization boundary enumerating all six bridges (`B1`-`B6`).
+All 56 audited declarations in `lean/Audit.lean` depend strictly on standard Lean axioms `[propext, Classical.choice, Quot.sound]`. See Section 6 (Table 3) of `paper/main.tex` for the complete theorem-by-theorem formalization coverage matrix and bridges (`B1`-`B7`).
 
 ### Layer 4 (Manuscript)
-Compiled 28-page PDF and LaTeX source are in `paper/main.pdf` and `paper/main.tex` (0 LaTeX warnings, 0 overfull/underfull hboxes, 0 em-dashes; full `cert_B` and `cert_C1` rational certificate data in Appendix C).
+Compiled 29-page PDF and LaTeX source are in `paper/main.pdf` and `paper/main.tex` (0 LaTeX warnings, 0 overfull/underfull hboxes, 0 em-dashes; full `cert_B` and `cert_C1` rational certificate data in Appendix C).

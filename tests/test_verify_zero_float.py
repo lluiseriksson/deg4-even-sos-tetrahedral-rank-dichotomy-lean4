@@ -18,6 +18,7 @@ def test_theorem_2_tetrahedral_separation_and_u27_barrier():
     res = vzf.verify_theorem_2()
     assert "16/9" in res["su2_twisted_tet"]
     assert "-201368/19683" in res["u27_barrier"]
+    assert "-70921/6912" in res["u128_tet_barrier"]
 
 
 def test_theorem_3_universal_star_and_d3_su2():
