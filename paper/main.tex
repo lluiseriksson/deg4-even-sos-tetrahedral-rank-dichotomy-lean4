@@ -776,7 +776,10 @@ $\bar S_{\mathrm{h}} \le 4(1 + c_N)$ yields $m_{C_1}(c_N) = \frac{316 - 168 c_N}
 satisfies $m_{C_1}(c_N) < m_{\mathrm{lin}}(c_N) = \frac{59 - 32 c_N}{81}$ if and only if
 $c_N < \frac{47}{56} \approx 0.8393$. Thus \code{cert\_C1} strictly improves on \code{cert\_B} for
 both $N = 3$ ($c_3 = \frac{1}{2}$) and $N = 5$ ($c_5 = \frac{1+\sqrt{5}}{4} \approx 0.8090$,
-lifting the $\SU(5)$ floor from $-14.0372$ to $-14.0338$), whereas the Tur\'an-tight certificate
+where $m_0 := m_{C_1}(c_5) < \frac{232}{441}$ satisfies $m^2 + m m_0 + m_0^2 < \frac{21}{8}$ on
+$[m_0, 1]$, so the same two-case cubic argument as in Theorem~\ref{thm:deg4-sos}(c) gives the
+floor $-16 c_5 - 16 m_{C_1}(c_5)^3 \approx -14.0338$, improving on $-14.0372$ from \code{cert\_B}),
+whereas the Tur\'an-tight certificate
 \code{cert\_B} is sharper for every odd $N \ge 7$ ($c_7 \approx 0.9010 > \frac{47}{56}$).
 Furthermore, comparing the linear ceiling \code{cert\_B} against the degree-3 parabola
 $8 - 2(1 + m)(3m - 1)$ of Proposition~\ref{prop:p6-restate} gives the exact identity
@@ -1298,19 +1301,20 @@ pipeline in the public MIT repository:
     Runs \code{pytest -W error -v tests/} (all $5$ test functions pass in $< 5\,$s, also executed
     in GitHub Actions CI).
   \item {\raggedright\textbf{Layer 3: Lean~4.36.0 Formalization (\code{lean/Envelope7/} + \code{lean/Audit.lean})~\cite{Lean4,Mathlib}.}
-    Six modular Lean files plus \code{Audit.lean} pinned to \code{leanprover/lean4:v4.36.0} and
-    Mathlib4 commit \code{fc4f59e577feb1a4956671bc04ac18aaaf8cd842}, compiled with
-    \code{lake build --wfail} (zero \code{sorry}, zero \code{native\_decide}, all $56$ audited
-    declarations strictly within \code{[propext, Classical.choice, Quot.sound]}). All four NC-SOS
-    certificates use integer-cleared (\code{Int}) encodings checked by kernel \code{decide} via
-    \lean{even\_deg4\_cert\_sound\_pairsZ} (\code{Degree4Certs.lean} compiles in $\approx 15\,$s on
-    an unloaded 8-core AMD Ryzen~7 5800X, while the full six-module build completes in under
-    $4\,$min on an unloaded server and passes GitHub Actions CI).\par}
+    Six modular Lean files plus root \code{Envelope7.lean} and \code{Audit.lean} ($8$ \code{.lean}
+    files total) pinned to \code{leanprover/lean4:v4.36.0} and Mathlib4 commit
+    \code{fc4f59e577feb1a4956671bc04ac18aaaf8cd842}, compiled with \code{lake build --wfail} (zero
+    \code{sorry}, zero \code{native\_decide}, all $58$ directly audited theorem declarations
+    strictly within \code{[propext, Classical.choice, Quot.sound]}). All four NC-SOS certificates
+    use integer-cleared (\code{Int}) encodings checked by kernel \code{decide} via
+    \lean{even\_deg4\_cert\_sound\_pairsZ} and pass GitHub Actions CI.\par}
   \item \textbf{Layer 4: Self-Contained Printed Certificates, Bernstein Tables, and Archive Pinning.}
-    Appendix~\ref{app:lean} provides untruncated ASCII Lean~4 signatures of the audited headline
-    declarations, and Appendix~\ref{app:certs} prints all $28$ squares of \code{cert\_B}, all $51$
-    squares of \code{cert\_C1}, all Bernstein coefficient tables for Theorem~\ref{thm:const-su2}(b)--(c),
-    and 64-character SHA-256 digests for all $9$ Python and Lean source files.
+    Appendix~\ref{app:lean} provides exact, untruncated ASCII Lean~4 signatures for a
+    representative subset of the $58$ audited theorem declarations (plus their core definitions),
+    and Appendix~\ref{app:certs} prints all $28$ squares of \code{cert\_B}, all $51$ squares of
+    \code{cert\_C1}, all Bernstein coefficient tables for Theorem~\ref{thm:const-su2}(b)--(c), and
+    64-character SHA-256 digests for all $11$ Python and Lean source files ($3$ \code{.py} and
+    $8$ \code{.lean} files).
 \end{enumerate}
 
 \paragraph{Complete Formalization Boundary and Theorem-by-Theorem Audit Matrix.}
@@ -1368,8 +1372,8 @@ bridges:
   \item \textbf{Archived Diagnostics and Checksum Pinning:}
     Both load-bearing certificates (\code{cert\_B}, \code{cert\_C1}) are printed in full in
     Appendix~\ref{app:certs} together with the deterministic canonicalization rule for all 941
-    witnesses; diagnostic certificates \code{cert\_32}, \code{cert\_A} and all 9 source files are
-    checksum-pinned in Appendix~\ref{app:certs}.
+    witnesses; diagnostic certificates \code{cert\_32}, \code{cert\_A} and all $11$ Python and
+    Lean source files are checksum-pinned in Appendix~\ref{app:certs}.
 \end{enumerate}
 
 \begin{table}[ht]
@@ -1377,14 +1381,15 @@ bridges:
 \scriptsize
 \setlength{\tabcolsep}{3.5pt}
 \caption{Complete theorem-by-theorem formalization coverage matrix mapping every claim of
-Theorems~\ref{thm:deg4-sos}--\ref{thm:rank3-breakdown} to Lean~4.36.0 declarations and residual
-prose bridges (B1)--(B7).}
+Theorems~\ref{thm:deg4-sos}--\ref{thm:rank3-breakdown} to directly audited Lean~4.36.0 theorems
+(selected from the $58$ declarations in \code{lean/Audit.lean}) and residual prose bridges
+(B1)--(B7).}
 \label{tab:boundary}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}p{0.48\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}@{}}
 \toprule
-Claim & Lean~4.36.0 Declarations (56 audited, std.\ axioms) & Residual Prose / Python Bridges \\
+Claim & Directly Audited Lean~4.36.0 Theorems (from 58 in \code{Audit.lean}) & Residual Prose / Python Bridges \\
 \midrule
-Thm~\ref{thm:deg4-sos}(a) & \lean{checkWitness}, \lean{even\_deg4\_cert\_sound\_pairsZ}, \lean{four\_cell\_deg4\_turan\_\{3\_2,5\_3,27\_16\}} & (B1) torus-to-cell; Tur\'an vanishing automatic + $4\times 4$ Python check \\
+Thm~\ref{thm:deg4-sos}(a) & \lean{even\_deg4\_cert\_sound\_Z}, \lean{even\_deg4\_cert\_sound\_pairsZ}, \lean{four\_cell\_deg4\_turan\_\{3\_2,5\_3,27\_16\}} & (B1) torus-to-cell; Tur\'an vanishing automatic + $4\times 4$ Python check \\
 Thm~\ref{thm:deg4-sos}(b) & \lean{deg4\_27\_16\_strictly\_beats\_paper6\_all\_odd\_rank}, \lean{odd\_rank\_4d\_deg4\_floor} & (B1)--(B3) cell avg., Lemma~\ref{lem:odd-rank-cap}, Prop.~\ref{prop:p6-restate} citation \\
 Thm~\ref{thm:deg4-sos}(c) & \lean{four\_cell\_deg4\_su3\_sharp}, \lean{four\_cell\_su3\_new\_record\_floor}, \lean{su3\_trace\_lower\_bound}, \lean{su3\_4d\_new\_record\_floor}, \lean{su3\_4d\_rational\_floor\_and\_separation} & (B1)--(B3) cell avg., unitary diagonalization of $W \in \SU(3)$ \\
 Thm~\ref{thm:tet-obstruction}(a) & \lean{tetField\_in\_SU2}, \lean{tetField\_means}, \lean{refute\_abelian\_nine\_fifths}, \lean{refute\_turan\_tight\_above\_16\_9\_all\_N\_ge\_3} & (B1)--(B2) sup/inf bracket; $\alpha_{\max}^{\U(1)} = \frac{9}{5}$ lower side cited \\
@@ -1538,12 +1543,15 @@ $\tau_6$ & $(0,1,0,1,2,3,2,3)$ & eliminated ($= 0$) & $\tau_{13}$ & $(0,1,2,3,0,
 \label{app:lean}
 
 To allow direct inspection of the exact quantifiers and hypotheses proved inside the Lean~4.36.0
-kernel, we list the complete type signatures of the headline declarations audited in
-\code{lean/Audit.lean}. For \code{pdflatex} compatibility, Lean's Unicode tokens are rendered in
-ASCII (\code{forall} for $\forall$, \code{/\textbackslash} for $\wedge$, \code{\textbackslash/}
-for $\vee$, \code{<=} for $\le$, \code{/=} for $\ne$, \code{x} for $\times$, \code{sum} for
-$\sum$, \code{Nat}/\code{Rat}/\code{Real}/\code{Complex} for $\mathbb{N}/\Q/\R/\C$). Every
-declaration below audits strictly to \code{[propext, Classical.choice, Quot.sound]}.
+kernel, we list the exact, untruncated type signatures of a representative subset of the $58$
+headline theorem declarations directly audited in \code{lean/Audit.lean} (together with the core
+\code{def}/\code{abbrev} definitions appearing in their statements; all $58$ audited theorem names
+are enumerated in \code{lean/Audit.lean}). For \code{pdflatex} compatibility, Lean's Unicode tokens
+are rendered in ASCII (\code{forall} for $\forall$, \code{/\textbackslash} for $\wedge$,
+\code{\textbackslash/} for $\vee$, \code{<=} for $\le$, \code{/=} for $\ne$, \code{x} for $\times$,
+\code{sum} for $\sum$, \code{Nat}/\code{Rat}/\code{Real}/\code{Complex} for
+$\mathbb{N}/\Q/\R/\C$). Every \code{theorem} declaration listed below is directly present in
+\code{lean/Audit.lean} and audits strictly to \code{[propext, Classical.choice, Quot.sound]}.
 
 {\scriptsize
 \begin{verbatim}
@@ -1842,13 +1850,17 @@ pinned below.
 lean-toolchain: leanprover/lean4:v4.36.0
 mathlib4 rev:   fc4f59e577feb1a4956671bc04ac18aaaf8cd842
 
--- SHA-256 Archive Checksums (all 2 Python sources and all 7 Lean files; 64 hex chars each)
+-- SHA-256 Archive Checksums (all 3 Python files and all 8 Lean files; 64 hex chars each)
 src/certs_exact.py:
   e7ee39fef0b30082e8cc362fa5bf827d9bcde5079f17435091ee53ef5612a38c
 src/verify_zero_float.py:
   87fa1a1598c63b57f57cf610ac55de6a073e2927f5610d00e635bae1534d254f
+tests/test_verify_zero_float.py:
+  5babd9a9942c94c03a8a970cb656c5bb81958184a5661f90e4a28f53943a5bd1
 lean/Audit.lean:
-  f1142541e5952494b46d96d00c2b96e37291cfbd47d282d6b53cd478cc1b4057
+  a8279bc261ad51b57ab9c683057684f572e58e47b2047754d789bcbf4c65a3ab
+lean/Envelope7.lean:
+  5a87ce7ac1e36d7f42422bc162618dd3bbc67a1eba2367a77e04ac20df3d0c9c
 lean/Envelope7/Word4Algebra.lean:
   24fcedd5c60cb7c43a2da38ca31ac1c19536456e07ff59c3a4d7712a9222834e
 lean/Envelope7/OddRank4DSU3.lean:

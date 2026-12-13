@@ -40,7 +40,7 @@ pytest -W error -v tests/
 ```bash
 cd lean && ./run_lean_checks.sh
 ```
-All 56 audited declarations in `lean/Audit.lean` depend strictly on standard Lean axioms `[propext, Classical.choice, Quot.sound]`. See Section 6 (Table 3) of `paper/main.tex` for the complete theorem-by-theorem formalization coverage matrix and bridges (`B1`-`B7`).
+All 58 directly audited theorem declarations in `lean/Audit.lean` depend strictly on standard Lean axioms `[propext, Classical.choice, Quot.sound]`. See Section 6 (Table 3) of `paper/main.tex` for the complete theorem-by-theorem formalization coverage matrix and bridges (`B1`-`B7`).
 
 ### Layer 4 (Manuscript)
 Compiled 32-page PDF and LaTeX source are in `paper/main.pdf` and `paper/main.tex` (full `cert_B`, `cert_C1`, and all Theorem 3 Bernstein coefficient tables in Appendix C).

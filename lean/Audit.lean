@@ -9,6 +9,7 @@ Every main theorem across all six modules MUST depend ONLY on standard Lean 4 ax
 
 -- Theorem 1: Even-sector degree-4 NC-SOS certificates, odd-rank improvement, new 4D SU(3) floor
 #print axioms Envelope7.even_deg4_cert_sound_Z
+#print axioms Envelope7.even_deg4_cert_sound_pairsZ
 #print axioms Envelope7.four_cell_deg4_turan_3_2
 #print axioms Envelope7.four_cell_deg4_turan_5_3
 #print axioms Envelope7.four_cell_deg4_envelope_5_3
@@ -52,6 +53,7 @@ Every main theorem across all six modules MUST depend ONLY on standard Lean 4 ax
 #print axioms Envelope7.const_link_su2_d3_eq_zero_dichotomy
 #print axioms Envelope7.d_ge_4_subcase_C_bernstein
 #print axioms Envelope7.d_ge_4_subcase_D_bernstein
+#print axioms Envelope7.const_link_su2_all_D_ge_4_strict_pos
 #print axioms Envelope7.const_link_su2_all_D_ge_4_positivity
 #print axioms Envelope7.const_link_su2_all_D_ge_4_eq_zero_iff
 
