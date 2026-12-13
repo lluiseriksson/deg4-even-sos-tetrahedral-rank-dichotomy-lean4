@@ -304,7 +304,9 @@ complex Hilbert space of dimension $d \ge 1$, and let $U$ be any $\U(N)$ gauge f
     which narrows the gap between the previous floor of~\cite{EnP6} ($\approx -10.6415$) and the
     two-invariant rank-free tetrahedral barrier $-\frac{70{,}921}{6{,}912} \approx -10.260561$ of
     Theorem~\ref{thm:tet-obstruction}(c) to a margin of $0.069$, and widens the pure 4D $\SU(3)$
-    separation above the universal floor $-\frac{448}{27}$ to
+    separation above the 4D $\Z_2$ Tur\'an crystal value $-\frac{448}{27}$ (proved to be the
+    universal $\U(N)$ infimum in~\cite{EnP6}; attained directly on even $L \ge 8$ with $m = \frac{1}{3}$,
+    $\bar S_{\mathrm{h}} = 8$, $\Pstar = 0$) to
     $\frac{537{,}158{,}648}{85{,}766{,}121} \approx +6.263063 > +\frac{6263}{1000}$.
 \end{enumerate}
 \end{theorem}
@@ -332,19 +334,21 @@ complex Hilbert space of dimension $d \ge 1$, and let $U$ be any $\U(N)$ gauge f
     \frac{4}{5}$, strictly violating the abelian $\U(1)$ Tur\'an-tight envelope at
     $\alpha = \frac{9}{5}$. More generally, for every integer $N \ge 2$, the unitary field
     $U^{\mathrm{tet}}$ ($N = 2$) or $U^{\mathrm{tet}} \oplus (U^{\mathrm{Tur}})^{\oplus(N-2)} \in
-    \U(N)$ ($N \ge 3$; note that these higher-rank witnesses are $\U(N)$-valued rather than
-    $\SU(N)$-valued, and $\alpha_{\max}^{\SU(N)}$ for $N \ge 3$ is not addressed beyond part~(b))
-    violates $\bar S_{\mathrm{h}} - \alpha \bar S_{\mathrm{f}} \le 8 - 4\alpha$ whenever
+    \U(N)$ ($N \ge 3$; for every even $N = 2k \ge 4$, $\det = 1 \cdot (\pm 1)^{2k-2} = 1$, so this
+    witness is in fact $\SU(2k)$-valued, whereas for odd $N \ge 3$ it is $\U(N)$-valued and
+    $\SU(3)$ is treated in part~(b)) violates
+    $\bar S_{\mathrm{h}} - \alpha \bar S_{\mathrm{f}} \le 8 - 4\alpha$ whenever
     $\alpha > \frac{16}{9}$. Hence every Tur\'an-tight linear 4-cell inequality valid on
-    $\U(N)$ ($N \ge 2$) (in particular, every Tur\'an-tight rank-free NC-SOS certificate of any
-    degree in $\R[\Z_2^{*4}]$) has $\alpha \le \frac{16}{9}$, giving\footnote{The lower side of
-    $\alpha_{\max}^{\U(1)} = \frac{9}{5}$ is cited as context from~\cite{EnP6} rather than
-    re-proved here and is not needed for $\alpha_{\max}^{\U(N)} \le \frac{16}{9} < \frac{9}{5}$;
-    the $\Z_6$ monopole of part~(c) witnesses $\alpha_{\max}^{\U(1)} \le \frac{9}{5}$ directly.}
+    $\U(N)$ ($N \ge 2$) or $\SU(2k)$ ($k \ge 1$) (in particular, every Tur\'an-tight rank-free
+    NC-SOS certificate of any degree in $\R[\Z_2^{*4}]$) has $\alpha \le \frac{16}{9}$,
+    giving\footnote{The abelian value $\alpha_{\max}^{\U(1)} = \frac{9}{5}$ is cited as context
+    from~\cite{EnP6} (its lower side is not re-proved here; the $\Z_6$ monopole of part~(c)
+    witnesses $\alpha_{\max}^{\U(1)} \le \frac{9}{5}$ directly).}
     \begin{equation}
       \label{eq:alpha-cap-un}
       \alpha_{\max}^{\U(\infty)} \ \le\ \alpha_{\max}^{\U(N)} \ \le\ \frac{16}{9} \ \approx\ 1.7778
-      \ <\ \frac{9}{5} \ =\ \alpha_{\max}^{\U(1)} \qquad (\forall\, N \ge 2).
+      \ <\ \frac{9}{5}
+      \qquad (\forall\, N \ge 2;\ \text{and }\alpha_{\max}^{\SU(2k)} \le \tfrac{16}{9}\ \forall\, k \ge 1).
     \end{equation}
   \item \textbf{Non-Abelian $\SU(3)$ Witness Cap ($\frac{310}{171}$) vs.\ Abelian $\Z_6$-Monopole Witness Cap ($\frac{11}{6}$).}
     In $\SU(3)$, the center $\Z_3$ Tur\'an crystal $U_0 = U_2 = I_3$, $U_1(v) = \omega^{v_0} I_3$,
@@ -510,10 +514,12 @@ $\det(M) = e_3(M)$.
 \caption{Evolution of 4D spectral-envelope lower bounds across the series
 (\cite{EnP4,EnP5,EnP6} and this work) for pure gauge fields on periodic tori $(\Z/L)^4$
 ($L \ge 7$). Rows 1--3 quote the bounds claimed in the unrefereed preprints~\cite{EnP4,EnP5,EnP6};
-Row 4 is proved unconditionally and self-containedly in this work. The final row is not an $\SU(3)$
-infimum, but the Theorem~\ref{thm:tet-obstruction}(c) ceiling (Section~\ref{sec:obstruction},
-eq.~\eqref{eq:u128-barrier}) on any two-invariant $(m_C, \bar S_{\mathrm{h}})$ rank-free proof
-pipeline.}
+in Row 4, the pure 4D $\SU(3)$ floor and its margin above the $\Z_2$ Tur\'an crystal value
+$-\frac{448}{27}$ are proved unconditionally and self-containedly in this work, while the universal
+$\U(N)$ lower-bound sharpness of $-\frac{448}{27}$ is cited from~\cite{EnP6}. The final row is not
+an $\SU(3)$ infimum, but the Theorem~\ref{thm:tet-obstruction}(c) ceiling
+(Section~\ref{sec:obstruction}, eq.~\eqref{eq:u128-barrier}) on any two-invariant
+$(m_C, \bar S_{\mathrm{h}})$ rank-free proof pipeline.}
 \label{tab:evolution}
 \begin{tabular}{@{}lcccc@{}}
 \toprule
@@ -522,7 +528,7 @@ Work & 4D Slope $\alpha$ & 4D $\U(N)$ Floor & Pure 4D $\SU(3)$ Floor & $\SU(3) -
 Paper~\#4~\cite{EnP4} & $1$ (3-cube) & $-\frac{176}{9} \approx -19.5556$ & $-\frac{176}{9} \approx -19.5556$ & $-\frac{80}{27} \approx -2.9630$ \\
 Paper~\#5~\cite{EnP5} & $1.25$ (quartic) & $-\frac{1689}{100} = -16.8900$ & $-\frac{8494}{729} \approx -11.6516$ & $+4.9410$ \\
 Paper~\#6~\cite{EnP6} & $\frac{4}{3}$ (deg-3 odd) & $-\frac{448}{27}$ (exact) & $\frac{136-160\sqrt{7}}{27} \approx -10.6415$ & $+5.9511$ \\
-\textbf{This work} & $\frac{27}{16}$ (Tur.), $\frac{7}{4}$ & $-\frac{448}{27}$ (exact) & $-\frac{885{,}923{,}656}{85{,}766{,}121} \approx -10.3295$ & $+6.2631$ \\
+\textbf{This work} & $\frac{27}{16}$ (Tur.), $\frac{7}{4}$ & $-\frac{448}{27}$ (cited~\cite{EnP6}) & $-\frac{885{,}923{,}656}{85{,}766{,}121} \approx -10.3295$ & $+6.2631$ \\
 \midrule
 \multicolumn{5}{@{}p{0.96\linewidth}@{}}{\emph{Two-invariant rank-free pipeline ceiling (Thm.~\ref{thm:tet-obstruction}):} $\alpha_{\max}^{\U(\infty)} \le \frac{16}{9} < \frac{9}{5}$; $\U(128)$ tetrahedral barrier $\le -\frac{70{,}921}{6{,}912} \approx -10.2606$ (margin $0.069$; abelian $\U(27)$ barrier $-\frac{201{,}368}{19{,}683} \approx -10.2306$).} \\
 \bottomrule
@@ -1589,7 +1595,9 @@ def Quat.sumRC {D : Nat} (q : Fin D -> Q) : Real :=
 def tetPstar : Rat :=
   ((1 : Rat) / 6) * sum mu : Fin 4, sum r : Fin 3, sum c : Fin 3, (tetXiShift mu r c) ^ 2
 
--- Envelope7/Word4Algebra.lean (witness checker & integer-cleared NC-SOS engine)
+-- Envelope7/Word4Algebra.lean (Nat-nonneg SOS term, witness checker & integer-cleared NC-SOS engine)
+abbrev SosTermZ (m : Nat) := Nat x (Fin m -> Int)   -- first entry Nat enforces nonneg weight by type
+
 def checkWitness (w : Word4) (k : Fin 14) (sigma : Equiv.Perm (Fin 4))
     (rev : Bool) (rot : Nat) : Bool :=
   let r0 := cycReduce w
